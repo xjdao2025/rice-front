@@ -1,0 +1,41 @@
+src/features/points/PointWallets.tsx
+  s_26f163ddb2b2b6::t_9354da7490d69f 22,25-26
+src/features/points/account-priority.ts
+  s_26f163ddb2b2b6::t_9354da7490d69f 1-4
+src/features/points/accounts-api.ts
+  s_26f163ddb2b2b6::t_7a7bfa1c724ced 15-22
+  s_26f163ddb2b2b6::t_9354da7490d69f 6
+  s_26f163ddb2b2b6::t_fa56802a829143 1-5,7-14
+src/features/points/AccountsPage.tsx
+  s_26f163ddb2b2b6::t_9354da7490d69f 1-45,64-71
+  s_26f163ddb2b2b6::t_7a7bfa1c724ced 47-59,72-75
+  s_26f163ddb2b2b6::t_b93dc32dbb69fb 46,60-63,76-78
+src/features/points/account-priority.test.ts
+  s_26f163ddb2b2b6::t_9354da7490d69f 1-11
+src/features/points/PaymentAppsPage.tsx
+  s_26f163ddb2b2b6::t_9354da7490d69f 35
+src/features/profile/ProfilePage.tsx
+  s_26f163ddb2b2b6::t_edeb7e3bd32b9f 71
+src/lib/version.ts
+  s_26f163ddb2b2b6::t_70303e3f19e357 2
+src/routeTree.gen.ts
+  s_26f163ddb2b2b6::t_e8e7a914ce273a 32,165-169,348,399,452,508,559,611,816-822,1094,1108
+src/routes/me.accounts.tsx
+  s_26f163ddb2b2b6::t_ad323c66122244 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c871b93caf9cdc883d1192538fbf1715b881fcfc",
+  "prompts": {},
+  "sessions": {
+    "s_26f163ddb2b2b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c4a6-b069-7d02-87ea-5530561f8d03",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "jiangplus <jiang.plus.times@gmail.com>"
+    }
+  }
+}
