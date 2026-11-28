@@ -1,0 +1,76 @@
+src/components/guest-access.test.tsx
+  s_26f163ddb2b2b6::t_7ca4bf4ea4c669 73-74,82-87
+  s_26f163ddb2b2b6::t_a2ce8624ef9ab3 88-89
+src/components/AppShell.tsx
+  s_26f163ddb2b2b6::t_7ca4bf4ea4c669 123
+src/features/grains/PersonalGrainActions.tsx
+  s_26f163ddb2b2b6::t_fb72d40cc4b0d7 14,79-122,232-235
+  s_26f163ddb2b2b6::t_1c7b0e60c4b87c 6,54-58
+  s_26f163ddb2b2b6::t_1582636850da98 246
+src/components/PostActions.test.tsx
+  s_26f163ddb2b2b6::t_005b2f63222c15 44,48
+src/features/nodes/NodesPanel.test.tsx
+  s_26f163ddb2b2b6::t_1c7b0e60c4b87c 16
+src/routes/-search-return-state.test.tsx
+  s_26f163ddb2b2b6::t_1c7b0e60c4b87c 22,52
+src/features/grains/GrainHistoryPage.tsx
+  s_26f163ddb2b2b6::t_cfaa69738cdf1a 61-65
+  s_26f163ddb2b2b6::t_b395561ab7286d 1
+src/features/grains/NodeGrainPages.tsx
+  s_26f163ddb2b2b6::t_1c7b0e60c4b87c 3,38-40
+src/features/search/SearchPage.tsx
+  s_26f163ddb2b2b6::t_1c7b0e60c4b87c 1-160
+src/features/feed/PlazaPage.tsx
+  s_26f163ddb2b2b6::t_7ca4bf4ea4c669 73,75
+  s_26f163ddb2b2b6::t_1af5cd2686c34a 3,20-28,49,72,79,163-165
+src/features/grains/ReceiveGrainCard.tsx
+  s_26f163ddb2b2b6::t_1c7b0e60c4b87c 1-29
+src/routes/search.tsx
+  s_26f163ddb2b2b6::t_1c7b0e60c4b87c 1-9
+src/components/PostActions.tsx
+  s_26f163ddb2b2b6::t_f67e9bb03dbec3 7,43-44,100,112,117
+src/features/alliance/GrainGrantsPage.tsx
+  s_26f163ddb2b2b6::t_e58b75985cb440 1
+src/features/feed/PlazaPage.test.tsx
+  s_26f163ddb2b2b6::t_52a32bd4a9332c 103,125,136
+src/features/feed/banners.ts
+  s_26f163ddb2b2b6::t_dd4c08a9ad4d34 10
+src/features/nodes/NodeListRow.tsx
+  s_26f163ddb2b2b6::t_5f1e14157970bc 1-35
+src/features/nodes/NodesPanel.tsx
+  s_26f163ddb2b2b6::t_38a74a5da68f2a 9,11
+src/features/points/PointWalletPage.tsx
+  s_26f163ddb2b2b6::t_899a603bc8c78a 1
+src/lib/pds.test.ts
+  s_26f163ddb2b2b6::t_19fa016027e0ad 14
+src/lib/pds.ts
+  s_26f163ddb2b2b6::t_e3181b12bd1f0b 32
+src/lib/version.ts
+  s_26f163ddb2b2b6::t_164325e69a73d8 2
+src/routes/__root.tsx
+  s_26f163ddb2b2b6::t_3739c1968a783a 59-67
+src/routes/index.tsx
+  s_26f163ddb2b2b6::t_422eb7e6ac5457 18,22,35
+src/styles/app.css
+  s_26f163ddb2b2b6::t_62323cf804291c 689-692
+src/styles/grain-history.css
+  s_26f163ddb2b2b6::t_b6172245644b33 1-22
+vite.config.ts
+  s_26f163ddb2b2b6::t_e84f7808fa87d8 4-19,22-36,50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6baef6073ccb8c789ec1c5f53f92671cf8ac0887",
+  "prompts": {},
+  "sessions": {
+    "s_26f163ddb2b2b6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1c4a6-b069-7d02-87ea-5530561f8d03",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "jiangplus <jiang.plus.times@gmail.com>"
+    }
+  }
+}
