@@ -1,0 +1,35 @@
+src/components/AppShell.tsx
+  s_a07209c72284cc::t_5439355a09e732 30-39,133-135
+src/components/PostArticle.tsx
+  s_a07209c72284cc::t_6cadbe37a40adb 1-15
+src/components/PostList.tsx
+  s_a07209c72284cc::t_198c87e442279c 1,99
+src/components/guest-access.test.tsx
+  s_a07209c72284cc::t_5a1da075603221 73-74,79-89
+src/features/oauth/provider.ts
+  s_a07209c72284cc::t_20524db96f8718 1-19
+src/lib/version.ts
+  s_a07209c72284cc::t_44ddd388ec2431 2
+src/routes/oauth.authorize.tsx
+  s_a07209c72284cc::t_3ae1d75f6639d4 1-90
+src/styles/oauth-consent.css
+  s_a07209c72284cc::t_31ac58b8c67949 1-18
+vite.config.ts
+  s_a07209c72284cc::t_afa5155d2ab3c8 9-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cb31c99f1f3be0ff91dd0a08750decc7cdc56a2c",
+  "prompts": {},
+  "sessions": {
+    "s_a07209c72284cc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21e0d-4a55-7f03-9a4c-5992a5bbc70c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "jiangplus <jiang.plus.times@gmail.com>"
+    }
+  }
+}
