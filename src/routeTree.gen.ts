@@ -36,6 +36,7 @@ import { Route as MePostsRouteImport } from './routes/me.posts'
 import { Route as MeSettingsRouteImport } from './routes/me.settings'
 import { Route as MeTasksRouteImport } from './routes/me.tasks'
 import { Route as NodesNodeIdRouteImport } from './routes/nodes.$nodeId'
+import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as PointCheckoutIndexRouteImport } from './routes/point-checkout.index'
 import { Route as PointCheckoutCheckoutTokenRouteImport } from './routes/point-checkout.$checkoutToken'
 import { Route as ProfileActorRouteImport } from './routes/profile.$actor'
@@ -197,6 +198,11 @@ const NodesNodeIdRoute = NodesNodeIdRouteImport.update({
   path: '/nodes/$nodeId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
+  id: '/oauth/authorize',
+  path: '/oauth/authorize',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PointCheckoutIndexRoute = PointCheckoutIndexRouteImport.update({
   id: '/point-checkout/',
   path: '/point-checkout/',
@@ -352,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/me/settings': typeof MeSettingsRouteWithChildren
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
   '/point-checkout/$checkoutToken': typeof PointCheckoutCheckoutTokenRoute
   '/profile/$actor': typeof ProfileActorRouteWithChildren
   '/tasks/$taskId': typeof TasksTaskIdRoute
@@ -402,6 +409,7 @@ export interface FileRoutesByTo {
   '/me/posts': typeof MePostsRoute
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
   '/point-checkout/$checkoutToken': typeof PointCheckoutCheckoutTokenRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
@@ -456,6 +464,7 @@ export interface FileRoutesById {
   '/me/settings': typeof MeSettingsRouteWithChildren
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
   '/point-checkout/$checkoutToken': typeof PointCheckoutCheckoutTokenRoute
   '/profile/$actor': typeof ProfileActorRouteWithChildren
   '/tasks/$taskId': typeof TasksTaskIdRoute
@@ -512,6 +521,7 @@ export interface FileRouteTypes {
     | '/me/settings'
     | '/me/tasks'
     | '/nodes/$nodeId'
+    | '/oauth/authorize'
     | '/point-checkout/$checkoutToken'
     | '/profile/$actor'
     | '/tasks/$taskId'
@@ -562,6 +572,7 @@ export interface FileRouteTypes {
     | '/me/posts'
     | '/me/tasks'
     | '/nodes/$nodeId'
+    | '/oauth/authorize'
     | '/point-checkout/$checkoutToken'
     | '/tasks/$taskId'
     | '/tasks/new'
@@ -615,6 +626,7 @@ export interface FileRouteTypes {
     | '/me/settings'
     | '/me/tasks'
     | '/nodes/$nodeId'
+    | '/oauth/authorize'
     | '/point-checkout/$checkoutToken'
     | '/profile/$actor'
     | '/tasks/$taskId'
@@ -661,6 +673,7 @@ export interface RootRouteChildren {
   DeveloperPaymentsRoute: typeof DeveloperPaymentsRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   NodesNodeIdRoute: typeof NodesNodeIdRoute
+  OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   PointCheckoutCheckoutTokenRoute: typeof PointCheckoutCheckoutTokenRoute
   ProfileActorRoute: typeof ProfileActorRouteWithChildren
   PointCheckoutIndexRoute: typeof PointCheckoutIndexRoute
@@ -861,6 +874,13 @@ declare module '@tanstack/react-router' {
       path: '/nodes/$nodeId'
       fullPath: '/nodes/$nodeId'
       preLoaderRoute: typeof NodesNodeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/authorize': {
+      id: '/oauth/authorize'
+      path: '/oauth/authorize'
+      fullPath: '/oauth/authorize'
+      preLoaderRoute: typeof OauthAuthorizeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/point-checkout/': {
@@ -1179,6 +1199,7 @@ const rootRouteChildren: RootRouteChildren = {
   DeveloperPaymentsRoute: DeveloperPaymentsRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   NodesNodeIdRoute: NodesNodeIdRoute,
+  OauthAuthorizeRoute: OauthAuthorizeRoute,
   PointCheckoutCheckoutTokenRoute: PointCheckoutCheckoutTokenRoute,
   ProfileActorRoute: ProfileActorRouteWithChildren,
   PointCheckoutIndexRoute: PointCheckoutIndexRoute,

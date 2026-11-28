@@ -1,0 +1,19 @@
+import { createServerFn } from '@tanstack/react-start'
+import { backend } from '~/lib/http'
+import { credential, object, oneOf, optional, text } from '~/lib/validation'
+
+export const prepareRequest = createServerFn({ method: 'POST' })
+  .validator(object({ client_id: text(128, 1), redirect_uri: text(2048, 1), response_type: text(20),
+    state: text(512, 1), scope: text(100, 1), code_challenge: text(43, 43), code_challenge_method: text(10) }))
+  .handler(({ data }) => backend<{ request: string }>('/api/oauth/requests', { method: 'POST', json: data }))
+
+export const readConsent = createServerFn({ method: 'POST' })
+  .validator(object({ token: credential, request: text(8192, 1) }))
+  .handler(({ data: { token, request } }) => backend<{
+    ticket: string; client_name: string; scope: string; handle: string; redirect_uri: string
+  }>('/api/oauth/consent', { method: 'POST', token, json: { request } }))
+
+export const decideConsent = createServerFn({ method: 'POST' })
+  .validator(object({ token: credential, ticket: text(8192, 1), pds_token: optional(credential), decision: oneOf(['approve', 'deny']) }))
+  .handler(({ data: { token, ...json } }) =>
+    backend<{redirect_uri: string}>('/api/oauth/decision', { method: 'POST', token, json }))
