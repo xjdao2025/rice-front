@@ -36,6 +36,7 @@ import { Route as MePostsRouteImport } from './routes/me.posts'
 import { Route as MeSettingsRouteImport } from './routes/me.settings'
 import { Route as MeTasksRouteImport } from './routes/me.tasks'
 import { Route as NodesNodeIdRouteImport } from './routes/nodes.$nodeId'
+import { Route as PointCheckoutIndexRouteImport } from './routes/point-checkout.index'
 import { Route as PointCheckoutCheckoutTokenRouteImport } from './routes/point-checkout.$checkoutToken'
 import { Route as ProfileActorRouteImport } from './routes/profile.$actor'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
@@ -196,6 +197,11 @@ const NodesNodeIdRoute = NodesNodeIdRouteImport.update({
   path: '/nodes/$nodeId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PointCheckoutIndexRoute = PointCheckoutIndexRouteImport.update({
+  id: '/point-checkout/',
+  path: '/point-checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PointCheckoutCheckoutTokenRoute =
   PointCheckoutCheckoutTokenRouteImport.update({
     id: '/point-checkout/$checkoutToken',
@@ -352,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
   '/me/': typeof MeIndexRoute
+  '/point-checkout/': typeof PointCheckoutIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
@@ -400,6 +407,7 @@ export interface FileRoutesByTo {
   '/tasks/new': typeof TasksNewRoute
   '/alliance': typeof AllianceIndexRoute
   '/me': typeof MeIndexRoute
+  '/point-checkout': typeof PointCheckoutIndexRoute
   '/tasks': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
@@ -454,6 +462,7 @@ export interface FileRoutesById {
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
   '/me/': typeof MeIndexRoute
+  '/point-checkout/': typeof PointCheckoutIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
@@ -509,6 +518,7 @@ export interface FileRouteTypes {
     | '/tasks/new'
     | '/alliance/'
     | '/me/'
+    | '/point-checkout/'
     | '/tasks/'
     | '/alliance/announcements/$id'
     | '/alliance/proposals/$id'
@@ -557,6 +567,7 @@ export interface FileRouteTypes {
     | '/tasks/new'
     | '/alliance'
     | '/me'
+    | '/point-checkout'
     | '/tasks'
     | '/alliance/announcements/$id'
     | '/alliance/proposals/$id'
@@ -610,6 +621,7 @@ export interface FileRouteTypes {
     | '/tasks/new'
     | '/alliance/'
     | '/me/'
+    | '/point-checkout/'
     | '/tasks/'
     | '/alliance/announcements/$id'
     | '/alliance/proposals/$id'
@@ -651,6 +663,7 @@ export interface RootRouteChildren {
   NodesNodeIdRoute: typeof NodesNodeIdRoute
   PointCheckoutCheckoutTokenRoute: typeof PointCheckoutCheckoutTokenRoute
   ProfileActorRoute: typeof ProfileActorRouteWithChildren
+  PointCheckoutIndexRoute: typeof PointCheckoutIndexRoute
   NodesNodeIdEventsRoute: typeof NodesNodeIdEventsRoute
   NodesNodeIdFundRoute: typeof NodesNodeIdFundRoute
   NodesNodeIdGrainsRoute: typeof NodesNodeIdGrainsRoute
@@ -848,6 +861,13 @@ declare module '@tanstack/react-router' {
       path: '/nodes/$nodeId'
       fullPath: '/nodes/$nodeId'
       preLoaderRoute: typeof NodesNodeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/point-checkout/': {
+      id: '/point-checkout/'
+      path: '/point-checkout'
+      fullPath: '/point-checkout/'
+      preLoaderRoute: typeof PointCheckoutIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/point-checkout/$checkoutToken': {
@@ -1161,6 +1181,7 @@ const rootRouteChildren: RootRouteChildren = {
   NodesNodeIdRoute: NodesNodeIdRoute,
   PointCheckoutCheckoutTokenRoute: PointCheckoutCheckoutTokenRoute,
   ProfileActorRoute: ProfileActorRouteWithChildren,
+  PointCheckoutIndexRoute: PointCheckoutIndexRoute,
   NodesNodeIdEventsRoute: NodesNodeIdEventsRoute,
   NodesNodeIdFundRoute: NodesNodeIdFundRoute,
   NodesNodeIdGrainsRoute: NodesNodeIdGrainsRoute,
