@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { backend } from '~/lib/http'
-import { credential, object, oneOf, optional, text } from '~/lib/validation'
+import { array, credential, object, oneOf, optional, text } from '~/lib/validation'
 
 export const prepareRequest = createServerFn({ method: 'POST' })
   .validator(object({ client_id: text(128, 1), redirect_uri: text(2048, 1), response_type: text(20),
@@ -17,3 +17,9 @@ export const decideConsent = createServerFn({ method: 'POST' })
   .validator(object({ token: credential, ticket: text(8192, 1), pds_token: optional(credential), decision: oneOf(['approve', 'deny']) }))
   .handler(({ data: { token, ...json } }) =>
     backend<{redirect_uri: string}>('/api/oauth/decision', { method: 'POST', token, json }))
+
+export const registerClient = createServerFn({ method: 'POST' })
+  .validator(object({ token: credential, name: text(160, 1), redirect_uri: text(2048, 1),
+    scopes: array(oneOf(['identity', 'profile', 'posts:write']), 3) }))
+  .handler(({ data: { token, ...json } }) =>
+    backend<{ client_id: string; client_secret: string }>('/api/oauth/clients', { method: 'POST', token, json }))

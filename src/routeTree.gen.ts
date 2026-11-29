@@ -26,6 +26,7 @@ import { Route as AllianceIndexRouteImport } from './routes/alliance.index'
 import { Route as AllianceDocumentsRouteImport } from './routes/alliance.documents'
 import { Route as AllianceGrainGrantsRouteImport } from './routes/alliance.grain-grants'
 import { Route as AllianceNodesRouteImport } from './routes/alliance.nodes'
+import { Route as DeveloperOauthRouteImport } from './routes/developer.oauth'
 import { Route as DeveloperPaymentsRouteImport } from './routes/developer.payments'
 import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as MeIndexRouteImport } from './routes/me.index'
@@ -147,6 +148,11 @@ const AllianceNodesRoute = AllianceNodesRouteImport.update({
   id: '/nodes',
   path: '/nodes',
   getParentRoute: () => AllianceRoute,
+} as any)
+const DeveloperOauthRoute = DeveloperOauthRouteImport.update({
+  id: '/developer/oauth',
+  path: '/developer/oauth',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DeveloperPaymentsRoute = DeveloperPaymentsRouteImport.update({
   id: '/developer/payments',
@@ -349,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/developer/oauth': typeof DeveloperOauthRoute
   '/developer/payments': typeof DeveloperPaymentsRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
@@ -401,6 +408,7 @@ export interface FileRoutesByTo {
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/developer/oauth': typeof DeveloperOauthRoute
   '/developer/payments': typeof DeveloperPaymentsRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
@@ -455,6 +463,7 @@ export interface FileRoutesById {
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/developer/oauth': typeof DeveloperOauthRoute
   '/developer/payments': typeof DeveloperPaymentsRoute
   '/events_/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
@@ -512,6 +521,7 @@ export interface FileRouteTypes {
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/developer/oauth'
     | '/developer/payments'
     | '/events/$eventId'
     | '/me/events'
@@ -564,6 +574,7 @@ export interface FileRouteTypes {
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/developer/oauth'
     | '/developer/payments'
     | '/events/$eventId'
     | '/me/events'
@@ -617,6 +628,7 @@ export interface FileRouteTypes {
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/developer/oauth'
     | '/developer/payments'
     | '/events_/$eventId'
     | '/me/events'
@@ -670,6 +682,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SemiCallbackRoute: typeof SemiCallbackRoute
   TasksRoute: typeof TasksRouteWithChildren
+  DeveloperOauthRoute: typeof DeveloperOauthRoute
   DeveloperPaymentsRoute: typeof DeveloperPaymentsRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   NodesNodeIdRoute: typeof NodesNodeIdRoute
@@ -805,6 +818,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/alliance/nodes'
       preLoaderRoute: typeof AllianceNodesRouteImport
       parentRoute: typeof AllianceRoute
+    }
+    '/developer/oauth': {
+      id: '/developer/oauth'
+      path: '/developer/oauth'
+      fullPath: '/developer/oauth'
+      preLoaderRoute: typeof DeveloperOauthRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/developer/payments': {
       id: '/developer/payments'
@@ -1196,6 +1216,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SemiCallbackRoute: SemiCallbackRoute,
   TasksRoute: TasksRouteWithChildren,
+  DeveloperOauthRoute: DeveloperOauthRoute,
   DeveloperPaymentsRoute: DeveloperPaymentsRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   NodesNodeIdRoute: NodesNodeIdRoute,
