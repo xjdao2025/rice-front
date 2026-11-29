@@ -23,3 +23,20 @@ export const registerClient = createServerFn({ method: 'POST' })
     scopes: array(oneOf(['identity', 'profile', 'posts:write']), 3) }))
   .handler(({ data: { token, ...json } }) =>
     backend<{ client_id: string; client_secret: string }>('/api/oauth/clients', { method: 'POST', token, json }))
+
+export interface DeveloperApp {
+  id: string
+  name: string
+  redirect_uri: string
+  scopes: string[]
+  active: boolean
+}
+export const listClients = createServerFn({ method: 'POST' })
+  .validator(object({ token: credential }))
+  .handler(({ data: { token } }) => backend<{apps: DeveloperApp[]}>('/api/oauth/clients', { token }))
+
+export const manageClient = createServerFn({ method: 'POST' })
+  .validator(object({ token: credential, id: text(128, 1), action: oneOf(['update', 'disable', 'rotate']),
+    redirect_uri: optional(text(2048, 1)), scopes: optional(array(oneOf(['identity', 'profile', 'posts:write']), 3)) }))
+  .handler(({ data: { token, id, ...json } }) =>
+    backend<{client_id?: string; client_secret?: string}>('/api/oauth/clients/' + encodeURIComponent(id), { method: 'POST', token, json }))

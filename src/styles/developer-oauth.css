@@ -1,0 +1,15 @@
+.dev-oauth {max-width:52rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+.dev-panel {background:white;color:#24392d;border:1px solid #d9e3dc;border-radius:18px;padding:clamp(1rem,4vw,2rem)}
+.dev-panel header,.dev-panel article,.dev-panel footer {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.dev-panel article,.dev-panel footer {padding-top:1rem;margin-top:1rem;border-top:1px solid #dce5de}
+.dev-panel article div {min-width:0;overflow-wrap:anywhere}
+.dev-panel small {display:block;color:#53675b;margin-top:.35rem}
+.dev-panel button {border:0;border-radius:.6rem;background:#245c41;color:white;padding:.65rem 1rem;cursor:pointer;flex-shrink:0}
+.dev-panel button.secondary,.dev-state {color:#245c41;background:#edf5ef}
+.dev-state {margin-left:.6rem;padding:.15rem .45rem;border-radius:.4rem;font-size:.8rem}
+.dev-panel button.danger {background:#fff1ef;color:#922a25}
+.dev-panel button:disabled {opacity:.6}
+.dev-form {display:grid;gap:1rem}
+.dev-form input:not([type=checkbox]) {width:100%;box-sizing:border-box;margin-top:.3rem;padding:.65rem;border:1px solid #abbaae;border-radius:.4rem}
+.dev-form fieldset {padding:1rem;border:1px solid #dce5de;border-radius:.6rem}
+.dev-form fieldset label {display:block;margin-top:.45rem}
