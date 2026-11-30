@@ -7,7 +7,7 @@ const mock = vi.hoisted(() => ({
   recipient: vi.fn(), send: vi.fn(), session: null as RiceSession | null,
   stored: null as RiceSession | null, values: [] as unknown[], index: 0,
   parent: [] as unknown[], child: [] as unknown[], key: '', scanning: false, nodeId: undefined as string | undefined,
-  navigate: vi.fn(),
+  navigate: vi.fn(), to: undefined as string | undefined,
 }))
 vi.mock('./api', () => ({ findTransferRecipients: mock.recipient, sendPersonalGrains: mock.send }))
 vi.mock('../session/session', () => ({ useStoredSession: () => ({ session: mock.session }), readStoredSession: () => mock.stored }))
@@ -62,7 +62,7 @@ function cleanup() {
 }
 function render() {
   mock.values = mock.parent; mock.index = 0
-  const form = elements(SendGrainPage({ nodeId: mock.nodeId })).find((node) => node.props.session)
+  const form = elements(SendGrainPage({ nodeId: mock.nodeId, to: mock.to })).find((node) => node.props.session)
   if (!form) return []
   const key = String(form.key)
   if (key !== mock.key) { cleanup(); mock.child = []; mock.key = key }
@@ -74,6 +74,9 @@ const field = (label: string) => render().find((node) => node.props.label === la
 const change = (label: string, value: string) => (field(label)!.onChange as (value: string) => void)(value)
 const action = (label: string) => field(label)!.clickAction as () => Promise<void>
 const confirmation = () => render().find((node) => node.props.title === '确认送稻米')
+const recipientCard = () => render().find((node) => node.props.className === 'grain-recipient-card')
+const recipientHandle = () => { const card = recipientCard(); if (!card) return undefined; const handle = elements(card.props.children as ReactNode).find((node) => node.props.className === 'grain-recipient-card-handle')?.props.children; return Array.isArray(handle) ? handle.join('') : handle }
+const quickChips = () => render().filter((node) => node.props.className === 'grain-quick-amount')
 async function confirmRecipient(identifier = '@bob.example') {
   change('送给谁', identifier); change('送多少稻米', '12'); change('留言', '谢谢')
   await action('下一步')()
@@ -84,11 +87,12 @@ beforeEach(() => {
   mock.recipient.mockResolvedValue(found)
   mock.nodeId = undefined
   mock.navigate.mockImplementation(async ({ to }: { to: string }) => { mock.scanning = to.endsWith('/scan') })
-  vi.stubGlobal('window', Object.assign(new EventTarget(), { location: { origin: 'https://community.example' } }))
+  vi.stubGlobal('window', Object.assign(new EventTarget(), { location: { origin: 'https://community.example' }, setTimeout: (fn: () => void) => { fn(); return 1 }, clearTimeout: () => undefined }))
 })
 afterEach(() => {
   cleanup(); mock.values = []; mock.parent = []; mock.child = []; mock.key = ''
   mock.scanning = false; mock.navigate.mockReset(); mock.recipient.mockReset(); mock.send.mockReset(); vi.unstubAllGlobals()
+  mock.to = undefined
 })
 
 it.each(['@bob.example', '13800138000'])('checks %s after input and writes the resolved id once while pending', async (identifier) => {
@@ -123,11 +127,17 @@ it.each(['@bob.example', '13800138000'])('checks %s after input and writes the r
 
 it.each(['返回修改', '关闭或 Escape'])('returns from confirmation through %s with the form editable and values retained', async (close) => {
   await confirmRecipient()
-  expect(field('送给谁')?.isDisabled).toBe(true)
+  // 识别出的收件人显示成卡片，确认中「换一个」不可点
+  expect(field('送给谁')).toBeUndefined()
+  expect(field('换一个')?.isDisabled).toBe(true)
   expect(field('下一步')).toBeUndefined()
   if (close === '返回修改') (field(close)!.onClick as () => void)()
   else (confirmation()!.props.onClose as () => void)()
   expect(confirmation()).toBeUndefined()
+  expect(recipientHandle()).toBe('@bob.example')
+  // 点「换一个」才退回输入框，输入框里还是刚才的账号
+  ;(field('换一个')!.onClick as () => void)()
+  expect(recipientCard()).toBeUndefined()
   expect(field('送给谁')?.isDisabled).toBe(false)
   expect(field('送给谁')?.value).toBe('@bob.example')
   expect(field('送多少稻米')?.value).toBe('12')
@@ -164,8 +174,7 @@ it('lists candidates for an inexact name and sends to the one picked', async () 
   expect(elements(options()[1].props.children as ReactNode).some((node) => elements(node.props.detail as ReactNode).some((detail) => detail.props.children === 'did:plc:carol'))).toBe(true)
   ;(options()[1].props.onClick as () => void)()
   expect(options()).toHaveLength(0)
-  expect(field('送给谁')?.value).toBe('carol.example')
-  ;(field('送给谁')!.onBlur as () => void)()
+  expect(recipientHandle()).toBe('@carol.example')
   await action('下一步')()
   expect(mock.recipient).toHaveBeenCalledTimes(1)
   mock.send.mockResolvedValueOnce({ ...receipt, to: carol })
@@ -208,9 +217,10 @@ it('checks a scanned recipient once before sending', async () => {
   expect(field('送多少稻米')?.value).toBe('12')
   expect(render().some((node) => typeof node.props.onRead === 'function')).toBe(false)
   expect(mock.recipient).toHaveBeenCalledWith({ data: { token: 'rice-alice', identifier: '13800138000' } })
-  await vi.waitFor(() => expect(render().find((node) => node.props.role === 'status')).toBeDefined())
-  ;(field('送给谁')!.onBlur as () => void)()
+  await vi.waitFor(() => expect(recipientCard()).toBeDefined())
+  await action('下一步')()
   expect(mock.recipient).toHaveBeenCalledTimes(1)
+  expect(confirmation()).toBeDefined()
   expect(mock.send).not.toHaveBeenCalled()
 })
 
@@ -287,6 +297,92 @@ it('drops completed receipts on account change and ignores an old account respon
   expect(render().find((node) => node.props.role === 'status')).toBeUndefined()
   expect(field('送给谁')?.value).toBe('')
   expect(changed).not.toHaveBeenCalled()
+})
+
+// ---------- 快捷金额、?to= 收件人卡片、回执「复制给 TA」 ----------
+
+it('fills the amount from a quick chip, keeps manual edits and re-selects the chip when the value matches', () => {
+  const pressed = () => quickChips().map((chip) => chip.props['aria-pressed'])
+  expect(quickChips().map((chip) => chip.props.children)).toEqual([10, 20, 50, 100])
+  expect(pressed()).toEqual([false, false, false, false])
+  ;(quickChips()[1]!.props.onClick as () => void)()
+  expect(field('送多少稻米')?.value).toBe('20')
+  expect(pressed()).toEqual([false, true, false, false])
+  change('送多少稻米', '30')
+  expect(pressed()).toEqual([false, false, false, false])
+  change('送多少稻米', '50')
+  expect(pressed()).toEqual([false, false, true, false])
+  change('送多少稻米', '1.5')
+  expect(pressed()).toEqual([false, false, false, false])
+  expect(field('下一步')?.isDisabled).toBe(true)
+})
+
+it('shows the recipient card directly for ?to= once the lookup resolves', async () => {
+  mock.to = 'bob.example'
+  expect(recipientCard()).toBeUndefined()
+  expect(render().find((node) => node.props.className === 'grain-recipient-card grain-recipient-card--looking')?.props.children).toBe('正在找这位伙伴…')
+  expect(field('送给谁')).toBeUndefined()
+  expect(mock.recipient).toHaveBeenCalledWith({ data: { token: 'rice-alice', identifier: 'bob.example' } })
+  await vi.waitFor(() => expect(recipientCard()).toBeDefined())
+  expect(recipientHandle()).toBe('@bob.example')
+  expect(field('送给谁')).toBeUndefined()
+  expect(render().find((node) => node.props.className === 'grain-recipient-card grain-recipient-card--looking')).toBeUndefined()
+  ;(quickChips()[0]!.props.onClick as () => void)()
+  await action('下一步')()
+  expect(mock.recipient).toHaveBeenCalledTimes(1)
+  expect(confirmation()).toBeDefined()
+})
+
+it('falls back to the input with an error when ?to= finds nobody', async () => {
+  mock.to = 'nobody.example'
+  mock.recipient.mockRejectedValue(new Error('没找到这位伙伴，再核对一下账号。'))
+  await vi.waitFor(() => expect(field('送给谁')).toBeDefined())
+  expect(field('送给谁')?.value).toBe('nobody.example')
+  expect(render().find((node) => node.props.className === 'grain-recipient-card grain-recipient-card--looking')).toBeUndefined()
+  expect(render().find((node) => node.props.role === 'alert')?.props.children).toBe('没找到这位伙伴，再核对一下账号。')
+})
+
+it('offers 复制给 TA with a thanks text on a personal send, and says the memo shows on their profile', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal('navigator', { clipboard: { writeText } })
+  mock.session = { ...session, user: { ...session.user, nickname: '爱丽丝' } } as RiceSession; mock.stored = mock.session
+  await confirmRecipient()
+  mock.send.mockResolvedValueOnce(receipt)
+  await action('确认送出')()
+  const copyText = '谢谢\n—— 爱丽丝 送了 12 稻米\nxjdao.xyz/profile/alice.example'
+  expect(render().find((node) => node.props.className === 'grain-thanks-copy')?.props.children).toBe(copyText)
+  expect(render().some((node) => node.props.children === '这句话会显示在对方主页。')).toBe(true)
+  expect(field('完成')?.variant).toBe('secondary')
+  // 「已复制」2 秒后才变回去，这里不让定时器触发
+  let restore!: () => void
+  ;(window as unknown as { setTimeout: unknown }).setTimeout = (fn: () => void) => { restore = fn; return 1 }
+  await action('复制给 TA')()
+  expect(writeText).toHaveBeenCalledWith(copyText)
+  expect(field('已复制')).toBeDefined()
+  restore()
+  expect(field('复制给 TA')).toBeDefined()
+})
+
+it('shows a manual-copy hint when the clipboard is unavailable', async () => {
+  vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } })
+  await confirmRecipient()
+  mock.send.mockResolvedValueOnce(receipt)
+  await action('确认送出')()
+  await action('复制给 TA')()
+  expect(field('复制给 TA')).toBeDefined()
+  expect(render().find((node) => node.props.role === 'alert')?.props.children).toBe('没能复制。请手动选中上面那段文字。')
+})
+
+it('节点发放的回执没有复制给 TA', async () => {
+  mock.nodeId = '3mtluow7pbfr5'
+  await confirmRecipient()
+  mock.send.mockResolvedValueOnce(receipt)
+  await action('确认送出')()
+  expect(render().find((node) => node.props.role === 'status')?.props.children).toEqual(['已发放给 @', 'bob.example', ' ', 12, ' 稻米'])
+  expect(field('复制给 TA')).toBeUndefined()
+  expect(render().some((node) => node.props.className === 'grain-thanks-copy')).toBe(false)
+  expect(render().some((node) => node.props.children === '这句话会显示在对方主页。')).toBe(false)
+  expect(field('完成')?.variant).toBe('primary')
 })
 
 it('keeps the QR receive link send flag after Router parses the query and rejects unknown values', () => {

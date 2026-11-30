@@ -6,6 +6,8 @@ import { Link, useMatch, useNavigate } from '@tanstack/react-router'
 import QRCode from 'react-qr-code'
 import { QrCode, ScanLine, Send } from 'lucide-react'
 import { DetailDialog } from '~/components/DetailDialog'
+import { thanksText } from './thanks-text'
+import './send-grains.css'
 import { Avatar } from '~/components/Avatar'
 import { UserIdentity } from '~/components/UserIdentity'
 import { integerInputError } from '~/lib/integer-input'
@@ -15,6 +17,10 @@ import { LoginLink } from '../session/LoginLink'
 import { findTransferRecipients, getWallet, sendPersonalGrains, type PersonalTransfer, type TransferRecipients } from './api'
 import { GrainScannerPage } from './GrainScannerPage'
 import { errorMessage, requestIdFor, sendErrorMessage } from '~/lib/util'
+
+const THANKS_COPY_FAILED = '没能复制。请手动选中上面那段文字。'
+/** 送稻米页的快捷金额，点一下填进数量框，仍可手动改 */
+export const QUICK_AMOUNTS = [10, 20, 50, 100]
 
 export function grainReceiveLink(origin: string, did: string) {
   return `${origin}/profile/${encodeURIComponent(did)}?send=1`
@@ -99,10 +105,16 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   const [memo, setMemo] = useState('')
   const [recipient, setRecipient] = useState<RicePublicUser | null>(null)
   const [candidates, setCandidates] = useState<RicePublicUser[]>([])
+  // 带 ?to= 进来时先显示「正在找这位伙伴…」，查完换成收件人卡片，查不到退回输入框
+  const [looking, setLooking] = useState(Boolean(to))
   const [confirming, setConfirming] = useState(false)
   const [receipt, setReceipt] = useState<PersonalTransfer | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState('')
+  const copyTimer = useRef<number | null>(null)
+  const recipientInput = useRef<HTMLInputElement>(null)
   const pending = useRef(false)
   // 重试标识跟着送出的内容走:内容不变就复用,超时后再点确认也只会扣一次
   const requestIds = useRef(new Map<string, string>())
@@ -113,10 +125,35 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const current = () => mounted.current && readStoredSession()?.token === session.token
   const amountError = amount ? integerInputError(amount, '稻米数量', 1) : null
+  // 填了且合法才是有效数额，快捷金额的选中态看它
+  const amountValue = amount && !amountError ? Number(amount) : null
+  // 个人转账的回执可以复制一句感谢发给对方或群里；节点发放不涉及「我送的」，不提供
+  const thanks = receipt && !nodeId ? thanksText({
+    recipientName: receipt.to.nickname || receipt.to.handle,
+    amount: receipt.amount,
+    memo,
+    senderName: session.user.nickname || session.user.handle,
+    senderHandle: session.user.handle,
+  }) : ''
+  const copyThanks = async () => {
+    try {
+      await navigator.clipboard.writeText(thanks)
+      setCopyError(''); setCopied(true)
+      if (copyTimer.current) window.clearTimeout(copyTimer.current)
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2000)
+    } catch { setCopied(false); setCopyError(THANKS_COPY_FAILED) }
+  }
   const changeIdentifier = (value: string) => {
     lookupVersion.current++
     autoChecked.current = ''
     setIdentifier(value); setRecipient(null); setCandidates([]); setError('')
+  }
+  // 「换一个」：收件人卡片退回输入框并聚焦，输入框里还是刚才的账号，改了再查
+  const changeRecipient = () => {
+    lookupVersion.current++
+    autoChecked.current = identifier.trim()
+    setRecipient(null); setCandidates([]); setError('')
+    window.setTimeout(() => recipientInput.current?.focus(), 0)
   }
   // 点选候选人:输入框换成他的 handle,失焦时不再重查
   const pick = (user: RicePublicUser) => {
@@ -151,6 +188,7 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
       return null
     } finally {
       if (pendingLookup.current?.request === request) pendingLookup.current = null
+      if (current()) setLooking(false)
     }
   }
   const autoCheck = (value: string) => {
@@ -159,7 +197,7 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
     autoChecked.current = query
     void lookup(query)
   }
-  useEffect(() => { if (to) autoCheck(to) }, [to])
+  useEffect(() => { if (to) { setLooking(true); autoCheck(to) } }, [to])
   const openScan = () => {
     if (nodeId) void navigate({ to: '/nodes/$nodeId/grains/send/scan', params: { nodeId } })
     else void navigate({ to: '/me/grains/send/scan', search: {} })
@@ -190,21 +228,46 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
     } finally { pending.current = false; if (current()) setBusy(false) }
   }
   if (scanning) return <GrainScannerPage onRead={receiveCode} />
+  const recipientName = recipient ? recipient.nickname || recipient.handle : ''
+  const showLooking = looking && !recipient && !confirming
+  const done = () => void (nodeId ? navigate({ to: '/nodes/$nodeId/grains', params: { nodeId } }) : navigate({ to: '/me/grains' }))
   return <div className="page business-panel form-stack">
-      {receipt ? <><strong role="status">{nodeId ? '已发放给 @' : '已送给 @'}{receipt.to.handle} {receipt.amount} 稻米</strong>{nodeId ? <Link to="/nodes/$nodeId/grains" params={{ nodeId }}>查看节点稻米记录</Link> : <Link to="/me/grains">查看稻米记录</Link>}<div className="form-actions"><Button label="完成" variant="primary" onClick={() => void (nodeId ? navigate({ to: '/nodes/$nodeId/grains', params: { nodeId } }) : navigate({ to: '/me/grains' }))} /></div></> : <>
+      {receipt ? <>
+        <strong role="status">{nodeId ? '已发放给 @' : '已送给 @'}{receipt.to.handle} {receipt.amount} 稻米</strong>
+        {!nodeId && memo.trim() ? <p className="muted">这句话会显示在对方主页。</p> : null}
+        {thanks && <>
+          <p className="grain-thanks-copy">{thanks}</p>
+          <div className="form-actions"><Button label={copied ? '已复制' : '复制给 TA'} variant="primary" clickAction={copyThanks} /></div>
+          {copyError && <p className="inline-error" role="alert">{copyError}</p>}
+        </>}
+        {nodeId ? <Link to="/nodes/$nodeId/grains" params={{ nodeId }}>查看节点稻米记录</Link> : <Link to="/me/grains">查看稻米记录</Link>}
+        <div className="form-actions"><Button label="完成" variant={thanks ? 'secondary' : 'primary'} onClick={done} /></div>
+      </> : <>
         <GrainBalance token={session.token} nodeId={nodeId} />
-        <div className="grain-recipient-field">
-          <TextInput label="送给谁" value={identifier} onChange={changeIdentifier} onBlur={() => autoCheck(identifier)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) autoCheck(identifier) }} description="填写手机号、邮箱、用户名、昵称或 DID。" isDisabled={busy || confirming } width="100%" />
-          <IconButton label="扫一扫" icon={<ScanLine size={22} />} variant="ghost" isDisabled={busy || confirming } onClick={openScan} />
-        </div>
+        {showLooking
+          ? <div className="grain-recipient-card grain-recipient-card--looking" role="status">正在找这位伙伴…</div>
+          : recipient
+            ? <div className="grain-recipient-card" role="status">
+                <Avatar name={recipientName} src={recipient.avatar?.url} />
+                <span className="grain-recipient-card-body"><span className="grain-recipient-card-label">送给</span><strong>{recipientName}</strong><span className="grain-recipient-card-handle">@{recipient.handle}</span></span>
+                <Button label="换一个" variant="ghost" isDisabled={busy || confirming} onClick={changeRecipient} />
+              </div>
+            : <div className="grain-recipient-field">
+                <TextInput ref={recipientInput} label="送给谁" value={identifier} onChange={changeIdentifier} onBlur={() => autoCheck(identifier)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) autoCheck(identifier) }} description="填写手机号、邮箱、用户名、昵称或 DID。" isDisabled={busy || confirming} width="100%" />
+                <IconButton label="扫一扫" icon={<ScanLine size={22} />} variant="ghost" isDisabled={busy || confirming} onClick={openScan} />
+              </div>}
         {candidates.length > 0 && !confirming && <p className="muted">找到 {candidates.length} 位伙伴，点选要送的人：</p>}
         {candidates.length > 0 && !confirming && <div className="people-list grain-recipient-candidates" role="listbox" aria-label="选择送给谁">{candidates.map((user) => <button type="button" role="option" aria-selected={false} className="person-row search-person-row" key={user.id} disabled={busy} onClick={() => pick(user)}>
           <UserIdentity user={user} detail={<small>{user.did}</small>} />
         </button>)}</div>}
-        {recipient && !confirming && <div role="status">送给：<strong>{recipient.nickname || recipient.handle}</strong>（@{recipient.handle}）</div>}
         {!confirming && error && <p className="inline-error" role="alert">{error}</p>}
-        <TextInput label="送多少稻米" value={amount} onChange={setAmount} status={amountError ? { type: 'error', message: amountError } : undefined} isDisabled={busy || confirming } width="100%" />
-        <TextInput label="留言" value={memo} onChange={setMemo} isDisabled={busy || confirming } width="100%" isOptional />
+        <div className="grain-amount-field">
+          <TextInput label="送多少稻米" value={amount} onChange={setAmount} status={amountError ? { type: 'error', message: amountError } : undefined} isDisabled={busy || confirming} width="100%" />
+          <div className="grain-quick-amounts" role="group" aria-label="快捷金额">
+            {QUICK_AMOUNTS.map((value) => <button type="button" className="grain-quick-amount" key={value} aria-pressed={value === amountValue} disabled={busy || confirming} onClick={() => setAmount(String(value))}>{value}</button>)}
+          </div>
+        </div>
+        <TextInput label="留言" value={memo} onChange={setMemo} isDisabled={busy || confirming} width="100%" isOptional />
         {!confirming && <div className="form-actions"><Button label="下一步" variant="primary" isLoading={busy} isDisabled={busy || !identifier.trim() || !amount || !!amountError} clickAction={run} /></div>}
       </>}
     {confirming && recipient && !receipt && <DetailDialog title="确认送稻米" className="post-dialog business-dialog compose-close-dialog" onClose={cancelConfirmation}>
