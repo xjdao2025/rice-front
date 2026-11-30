@@ -1,0 +1,56 @@
+/* 首页「今日乡建」：日报通栏 + 谢谢卡 / 求助 / 乡建市集三小格；以及首页帖流过滤后「看全部」的出口。
+   令牌、.xj-rise-in、.xj-sample-tag 在 app.css。 */
+
+.xj-today { margin-bottom: 20px; padding: 12px; border-radius: var(--xj-radius-md); background: var(--xj-surface-tint); }
+.xj-today-head { min-height: 32px; padding: 0 4px 8px; display: flex; align-items: baseline; justify-content: space-between; }
+.xj-today-title { margin: 0; font-size: var(--xj-font-lead); font-weight: 720; color: var(--xj-text); }
+.xj-today-date { font-size: var(--xj-font-small); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+.xj-today-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.xj-today-cell {
+  min-height: 104px; padding: 12px; border-radius: var(--xj-radius-sm);
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--xj-surface); color: var(--xj-text); text-decoration: none;
+  box-shadow: var(--xj-shadow-card);
+  transition: transform var(--xj-dur-press) var(--xj-ease-out), box-shadow var(--xj-dur-press) var(--xj-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.xj-today-cell:active { transform: scale(.98); box-shadow: 0 1px 2px rgba(23,61,47,.05); }
+.xj-today-cell:focus-visible { outline: 3px solid var(--xj-accent); outline-offset: 2px; }
+.xj-today-cell > svg { width: 20px; height: 20px; color: var(--xj-accent); flex: none; }
+.xj-today-cell--grain > svg { color: var(--xj-grain); }
+.xj-today-name { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: var(--xj-font-small); font-weight: 650; line-height: 1.2; }
+.xj-today-num { font-size: var(--xj-font-heading); font-weight: 720; line-height: 1; font-variant-numeric: tabular-nums; }
+.xj-today-unit { margin-left: 2px; font-size: var(--xj-font-small); font-weight: 400; color: var(--xj-text-soft); }
+.xj-today-fallback { font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-accent); }
+.xj-today-fallback.is-zero { color: var(--xj-text-soft); }
+/* 日报大格：通栏 */
+.xj-today-daily { grid-column: 1 / -1; min-height: 104px; padding: 14px 12px 14px 14px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
+.xj-today-stamp { width: 72px; height: 76px; flex: none; border-radius: var(--xj-radius-sm); display: grid; place-content: center; text-align: center; background: var(--xj-surface-tint); }
+.xj-today-stamp b { display: block; font-size: var(--xj-font-display); font-weight: 720; line-height: 1; color: var(--xj-accent); font-variant-numeric: tabular-nums; }
+.xj-today-stamp small { display: block; margin-top: 4px; font-size: var(--xj-font-caption); font-weight: 500; color: var(--xj-text-soft); white-space: nowrap; }
+.xj-today-daily-body { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.xj-today-daily-body .xj-today-name { flex-direction: row; align-items: center; font-size: var(--xj-font-body); font-weight: 720; }
+.xj-today-daily-body .xj-today-name svg { color: var(--xj-accent); }
+.xj-today-daily-meta { font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-today-headline { font-size: var(--xj-font-small); color: var(--xj-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xj-today-daily > .xj-today-chevron { width: 20px; height: 20px; flex: none; color: var(--xj-muted); }
+.xj-today-head .xj-sample-tag { margin-right: auto; margin-left: 8px; align-self: center; }
+
+.plaza-more-hint { min-height: 44px; margin-top: var(--xj-card-gap); display: flex; align-items: center; justify-content: center; color: var(--xj-accent); font-size: var(--xj-font-small); }
+
+/* 桌面：小格图标和名字回到同一行，第二行放数字或「去看看」 */
+@media (min-width: 960px) {
+  .xj-today-grid { gap: var(--xj-card-gap); }
+  .xj-today-cell:not(.xj-today-daily) {
+    min-height: 96px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: space-between;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+  .xj-today-cell:not(.xj-today-daily) > svg { grid-column: 1; grid-row: 1; }
+  .xj-today-cell:not(.xj-today-daily) .xj-today-name { grid-column: 2; grid-row: 1; flex-direction: row; align-items: center; }
+  .xj-today-cell:not(.xj-today-daily) :is(.xj-today-num, .xj-today-fallback) { grid-column: 1 / -1; grid-row: 2; }
+}

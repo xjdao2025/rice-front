@@ -1,0 +1,115 @@
+{
+  "date": "2026-11-27",
+  "sample": true,
+  "empty": false,
+  "nodes": 31,
+  "headline": "冬季市集周六开集，摊位和看摊都可以用稻米结算",
+  "stats": { "active_nodes": 2, "total": 8 },
+  "counts": { "segments": 3, "items": 5 },
+  "ledger": [
+    { "label": "有动态节点", "value": 2, "of": 31 },
+    { "label": "活动", "value": 2 },
+    { "label": "任务", "value": 2 },
+    { "label": "谢谢卡", "value": 1 }
+  ],
+  "overview": {
+    "intro": "今天 2 个节点有动态，4 条：",
+    "list": [
+      "云南云丰耕乡：冬季市集周六开集",
+      "广州国仁绿洲农场：自然农法育苗分享会"
+    ],
+    "outro": "互助群里谢谢卡 1 张。其余 29 个节点今天没有更新。"
+  },
+  "share_text": "📮 乡建日报 · 11月27日  #乡建日报\n今天 2 个节点有动态，4 条：\n· 云南云丰耕乡：冬季市集周六开集\n· 广州国仁绿洲农场：自然农法育苗分享会\n互助群里谢谢卡 1 张。其余 29 个节点今天没有更新。",
+  "segments": [
+    {
+      "node": { "id": "3mtluovtv2er5", "name": "云南云丰耕乡" },
+      "items": [
+        {
+          "text": "冬季市集周六开集，摊位和看摊都可以用稻米结算",
+          "ref": {
+            "type": "event",
+            "id": "sample-event-1",
+            "amount": 200,
+            "meta": ["40 个摊位", "已报名 12 个", "周六 10:00 开始"],
+            "sample": true
+          }
+        },
+        {
+          "text": "市集当天找人帮忙看摊",
+          "ref": {
+            "type": "task",
+            "id": "sample-task-1",
+            "amount": 100,
+            "per": "人",
+            "meta": ["2 个名额", "报名到周六 09:00"],
+            "sample": true
+          }
+        }
+      ],
+      "chats": []
+    },
+    {
+      "node": { "id": "3mtluow7pbfr5", "name": "广州国仁绿洲农场" },
+      "items": [
+        {
+          "text": "自然农法育苗分享会",
+          "ref": {
+            "type": "event",
+            "id": "sample-event-2",
+            "amount": 50,
+            "meta": ["30 个名额", "已报名 9 人", "周日 14:00 开始"],
+            "sample": true
+          }
+        },
+        {
+          "text": "整理今年的种子交换清单",
+          "ref": {
+            "type": "task",
+            "id": "sample-task-2",
+            "amount": 80,
+            "per": "人",
+            "meta": [],
+            "closed": "已结束",
+            "sample": true
+          }
+        }
+      ],
+      "chats": []
+    },
+    {
+      "node": { "name": "乡建互助群（示例）" },
+      "items": [
+        {
+          "text": "阿麦借出微耕机，帮小禾翻了半亩菜地",
+          "ref": {
+            "type": "thanks",
+            "id": "thanks-sample-1",
+            "from": "阿麦",
+            "to": "小禾",
+            "meta": ["借出微耕机，帮忙翻了半亩菜地"],
+            "sample": true
+          }
+        }
+      ],
+      "chats": [
+        "周六市集几点可以进场布摊？",
+        "九点就可以，早点来能挑位置",
+        "有没有人顺路去县城？想捎两袋有机肥回来"
+      ]
+    }
+  ],
+  "refs": {
+    "events": [
+      { "id": "sample-event-1", "title": "冬季市集周六开集，摊位和看摊都可以用稻米结算", "segment": "云南云丰耕乡" },
+      { "id": "sample-event-2", "title": "自然农法育苗分享会", "segment": "广州国仁绿洲农场" }
+    ],
+    "tasks": [
+      { "id": "sample-task-1", "title": "市集当天找人帮忙看摊", "segment": "云南云丰耕乡" },
+      { "id": "sample-task-2", "title": "整理今年的种子交换清单", "segment": "广州国仁绿洲农场" }
+    ],
+    "thanks": [
+      { "id": "thanks-sample-1", "title": "阿麦借出微耕机，帮小禾翻了半亩菜地", "segment": "乡建互助群（示例）" }
+    ]
+  }
+}

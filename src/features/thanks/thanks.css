@@ -1,0 +1,128 @@
+/* 谢谢卡页：列表、卡片、确认动效、新建 / 认人弹层里的字段。弹层外壳用 ~/components/Sheet（样式在 app.css 的 .xj-sheet）。 */
+.xj-thanks-page { position: relative; padding-bottom: 160px; }
+.xj-thanks-header { margin-bottom: 24px; }
+.xj-thanks-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.xj-thanks-title h1 { margin: 0; font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.3; }
+.xj-thanks-new-desk { display: none; }
+.xj-thanks-lead { margin: 4px 0 20px; font-size: var(--xj-font-body); color: var(--xj-text-soft); }
+
+.xj-thanks-list { display: grid; gap: 0; }
+.xj-thanks-group { display: grid; gap: var(--xj-card-gap); }
+.xj-ledger-date { display: flex; align-items: center; gap: 12px; margin: 0 0 0; font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-muted); white-space: nowrap; }
+.xj-thanks-group + .xj-thanks-group .xj-ledger-date { margin-top: 24px; }
+.xj-ledger-date span { overflow: hidden; text-overflow: ellipsis; }
+.xj-ledger-date::after { content: ""; flex: 1 1 24px; min-width: 24px; height: 1px; background: var(--xj-line); }
+
+.xj-thanks-card { overflow: hidden; padding: 20px 16px 16px 24px; }
+/* 左竖条：底层灰，上层墨绿；已确认时上层满格 */
+.xj-thanks-bar { position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--xj-line-strong); border-radius: var(--xj-radius-md) 0 0 var(--xj-radius-md); }
+.xj-thanks-bar::after { content: ""; position: absolute; inset: 0; background: var(--xj-accent); transform: scaleY(0); transform-origin: top; transition: transform 260ms var(--xj-ease-out); }
+.xj-thanks-card:not([data-state="pending"]) .xj-thanks-bar::after { transform: scaleY(1); }
+/* 印章「已记」：一层墨绿方框 + 两个字，不用红 */
+.xj-seal { flex: 0 0 auto; width: 48px; height: 48px; border-radius: var(--xj-radius-sm); display: grid; place-items: center; border: 2px solid var(--xj-accent); color: var(--xj-accent); font-size: var(--xj-font-small); font-weight: 720; letter-spacing: 1px; line-height: 1; transform: rotate(-6deg); opacity: .88; }
+/* 确认那一下：只对本次会话里刚确认的卡播放 */
+.xj-thanks-card[data-just-confirmed] .xj-thanks-bar::after { animation: xj-bar-fill 260ms var(--xj-ease-out) both; }
+.xj-thanks-card[data-just-confirmed] .xj-seal { animation: xj-seal-in 280ms var(--xj-ease-out) both; }
+.xj-thanks-card[data-just-confirmed] .xj-thanks-actions > * { animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) 60ms both; }
+@keyframes xj-bar-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes xj-seal-in {
+  0% { opacity: 0; transform: rotate(-6deg) scale(1.04); }
+  70% { opacity: .88; transform: rotate(-6deg) scale(.98); }
+  100% { opacity: .88; transform: rotate(-6deg) scale(1); }
+}
+.xj-thanks-head { display: flex; align-items: flex-start; gap: 12px; }
+.xj-thanks-head .avatar { width: 40px; height: 40px; font-size: 17px; }
+.xj-thanks-who { flex: 1 1 auto; min-width: 0; font-size: var(--xj-font-body); line-height: 1.4; overflow-wrap: anywhere; padding-top: 7px; }
+.xj-thanks-who b { font-weight: 600; }
+.xj-thanks-who .is-soft { color: var(--xj-text-soft); }
+.xj-thanks-who .xj-sample-tag { margin-left: 6px; vertical-align: middle; flex: none; }
+.xj-thanks-who > .xj-thanks-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.xj-thanks-who .xj-badge { margin-left: 6px; vertical-align: middle; }
+.xj-thanks-head-right { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; margin-right: -6px; }
+.xj-thanks-del { width: var(--xj-tap); height: var(--xj-tap); padding: 0; border: 0; background: transparent; color: var(--xj-muted); display: grid; place-items: center; cursor: pointer; }
+.xj-thanks-del svg { width: 20px; height: 20px; }
+.xj-thanks-action { margin: 12px 0 0; font-size: var(--xj-font-lead); font-weight: 600; line-height: 1.45; color: var(--xj-text); overflow-wrap: anywhere; }
+.xj-thanks-impact { margin: 6px 0 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+/* 原话：details/summary，点整行 44 高 */
+.xj-thanks-quotebox { margin-top: 4px; }
+.xj-thanks-quotebox > summary { min-height: var(--xj-tap); display: flex; align-items: center; gap: 10px; font-size: var(--xj-font-small); color: var(--xj-muted); cursor: pointer; list-style: none; }
+.xj-thanks-quotebox > summary::-webkit-details-marker { display: none; }
+.xj-thanks-toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--xj-accent); }
+.xj-thanks-toggle svg { width: 16px; height: 16px; transition: transform var(--xj-dur-state) var(--xj-ease-in-out); }
+.xj-thanks-quotebox[open] .xj-thanks-toggle svg { transform: rotate(180deg); }
+.xj-thanks-src { display: inline-flex; min-width: 0; white-space: nowrap; }
+.xj-thanks-grp { max-width: 6.5em; overflow: hidden; text-overflow: ellipsis; }
+.xj-thanks-quote { margin: 2px 0 4px; padding: 14px 16px 12px; border-radius: var(--xj-radius-sm); background: var(--xj-surface-soft); }
+.xj-thanks-quote p { margin: 0 0 10px; font-size: var(--xj-font-body); line-height: 1.6; overflow-wrap: anywhere; }
+.xj-thanks-quote .who { display: block; font-size: var(--xj-font-caption); font-weight: 600; color: var(--xj-text-soft); }
+.xj-thanks-quote .who.is-helper { color: var(--xj-accent); }
+.xj-thanks-quote footer { font-size: var(--xj-font-caption); color: var(--xj-text-soft); }
+/* 改一句：原地变输入框 */
+.xj-thanks-edit { margin-top: 12px; display: grid; gap: 6px; }
+.xj-thanks-editor { width: 100%; padding: 12px 14px; border: 1.5px solid var(--xj-accent); border-radius: var(--xj-radius-sm); background: var(--xj-surface); font-family: inherit; font-size: var(--xj-font-lead); font-weight: 600; line-height: 1.45; color: var(--xj-text); resize: none; }
+.xj-thanks-edit-foot { display: flex; justify-content: flex-end; }
+.xj-thanks-count { font-size: var(--xj-font-caption); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+.xj-thanks-count.is-over { color: var(--xj-error); }
+.xj-thanks-count-row { display: flex; justify-content: flex-end; margin-top: 4px; }
+.xj-thanks-error { margin: 0; font-size: var(--xj-font-small); color: var(--xj-error); }
+.xj-thanks-edit-actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.xj-thanks-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--xj-line); }
+.xj-thanks-actions .xj-btn { text-decoration: none; }
+/* 已送稻米态是「已送稻米」徽章 + 两个文字按钮，390 宽一行放不下；
+   手机只在这一态收窄间距与文字按钮左右内边距（徽章 104 + 88 + 88 + 16 = 296 < 318），不影响待确认/已确认态与桌面。 */
+@media (max-width: 959.98px) {
+  .xj-thanks-card[data-state="sent"] .xj-thanks-actions { gap: 8px; }
+  .xj-thanks-card[data-state="sent"] .xj-thanks-actions .xj-btn--text { padding: 0 4px; }
+}
+.xj-thanks-hint { flex-basis: 100%; margin: 0; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+/* 已删除细条 */
+.xj-thanks-deleted { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 20px; border-radius: var(--xj-radius-md); background: var(--xj-surface-soft); font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-thanks-deleted span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xj-thanks-deleted .xj-btn { font-weight: 600; }
+/* 已确认分段末尾的「复制到群里」 */
+.xj-thanks-summary { margin-top: 24px; display: grid; justify-items: start; gap: 12px; }
+.xj-thanks-summary p { margin: 0; font-size: var(--xj-font-body); }
+.xj-thanks-foot { margin: 32px 0 0; font-size: var(--xj-font-caption); line-height: 1.6; color: var(--xj-muted); text-align: center; }
+/* 浮动按钮：手机浮在底栏上方（底栏 68 + 离底 10 + 16）；桌面放回标题行 */
+.xj-fab { position: fixed; right: var(--xj-page-gutter); bottom: calc(94px + env(safe-area-inset-bottom)); z-index: 25; box-shadow: 0 4px 16px rgba(23,61,47,.22); }
+
+/* 弹层里的字段（这是谁 / 我要谢谢某人） */
+.xj-send-field { display: grid; gap: 10px; min-width: 0; }
+.xj-send-field > .inline-error { margin: 0; }
+.xj-sheet-save { margin-top: 4px; }
+.xj-prefill-source { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--xj-radius-sm); background: var(--xj-surface-tint); }
+.xj-prefill-source b { display: block; font-size: var(--xj-font-small); font-weight: 600; }
+.xj-prefill-source p { margin: 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xj-prefill-mark { flex: none; color: var(--xj-accent); font-size: 22px; line-height: 1; }
+.xj-prefill-note { margin: -4px 0 0; font-size: var(--xj-font-caption); color: var(--xj-text-soft); }
+/* 输入框 52 高、12 圆角、1px line-strong；左边可放图标 / 小头像 */
+.xj-thanks-pick { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 14px; border: 1px solid var(--xj-line-strong); border-radius: var(--xj-radius-sm); background: var(--xj-surface); }
+.xj-thanks-pick > svg { width: 20px; height: 20px; flex: none; color: var(--xj-muted); }
+.xj-thanks-pick .avatar { width: 28px; height: 28px; font-size: 13px; }
+.xj-thanks-input { width: 100%; min-height: 52px; padding: 12px 14px; border: 1px solid var(--xj-line-strong); border-radius: var(--xj-radius-sm); background: var(--xj-surface); font-family: inherit; font-size: var(--xj-font-body); color: var(--xj-text); }
+.xj-thanks-pick .xj-thanks-input { padding: 12px 0; border: 0; }
+.xj-thanks-input::placeholder { color: var(--xj-muted); }
+.xj-thanks-pick .xj-thanks-input:focus-visible { box-shadow: none; }
+.xj-thanks-textarea { resize: none; line-height: 1.5; }
+/* 搜索结果行：高 64，头像 40，名 20/600，handle 16 muted；选中行底 tint-strong + 勾 */
+.xj-who-list { display: grid; }
+.xj-who-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px 8px 14px; border: 0; border-bottom: 1px solid var(--xj-line); background: transparent; color: var(--xj-text); font-family: inherit; text-align: left; cursor: pointer; }
+.xj-who-row .avatar { width: 40px; height: 40px; font-size: 17px; }
+.xj-who-body { flex: 1; min-width: 0; display: grid; }
+.xj-who-body b { font-size: var(--xj-font-body); font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xj-who-body span { font-size: var(--xj-font-caption); color: var(--xj-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xj-who-row > svg { width: 20px; height: 20px; flex: none; color: var(--xj-accent); }
+.xj-who-row.is-on { background: var(--xj-tint-strong); }
+.xj-who-nick { margin: 0; font-size: var(--xj-font-small); color: var(--xj-muted); }
+.xj-who-none { display: grid; justify-items: start; gap: 4px; padding: 12px 4px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-who-none p { margin: 0; }
+.xj-who-hint { margin: 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+
+@media (min-width: 960px) {
+  .xj-thanks-page { padding-bottom: 48px; }
+  .xj-thanks-new-desk { display: inline-flex; }
+  .xj-fab { display: none; }
+  .xj-thanks-card { padding: 24px 24px 20px 28px; }
+  .xj-thanks-actions { justify-content: flex-start; }
+  .xj-thanks-grp { max-width: none; }
+}

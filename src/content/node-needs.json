@@ -1,0 +1,17 @@
+{ "needs": [
+  { "id": "need-pnagx", "node_id": "3mtluovxuqyr5", "sample": true,
+    "text": "冬天要拍一批农产品短视频，缺会拍会剪的人", "tags": ["短视频", "电商", "摄影"],
+    "provide": "条件可以当面聊", "stay": "2–3 个月" },
+  { "id": "need-xiaying", "node_id": "3mtluowlepkr5", "sample": true,
+    "text": "开春要接研学团，缺能设计课程、带孩子的人", "tags": ["教育", "课程", "自然教育"],
+    "provide": "条件可以当面聊", "stay": "3–6 个月" },
+  { "id": "need-lexiangu", "node_id": "3mtluovrsvor5", "sample": true,
+    "text": "共享菜园缺一位跟一整季的学徒", "tags": ["种植", "学徒", "园艺"],
+    "provide": "条件可以当面聊", "stay": "6 个月" },
+  { "id": "need-jingxi", "node_id": "3mtluoweykqr5", "sample": true,
+    "text": "采摘预约和会员订单还靠手记，想找人搭个小工具", "tags": ["小程序", "数字化", "成本"],
+    "provide": "条件可以当面聊", "stay": "3–4 个月" },
+  { "id": "need-zinong", "node_id": "3mtluovyupgr5", "sample": true,
+    "text": "民宿要改一间公共空间、做一套导视", "tags": ["设计", "民宿", "空间改造"],
+    "provide": "条件可以当面聊", "stay": "3 个月" }
+] }

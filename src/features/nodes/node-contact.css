@@ -1,0 +1,11 @@
+/* 节点详情的联系方式与折叠介绍 */
+.node-contact h2, .node-intro h2 { margin-top: 0; }
+.node-contact-row { min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: var(--xj-font-body); }
+.node-contact-row > svg { flex: none; color: var(--xj-accent); }
+.node-contact-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.node-contact-row a { color: var(--xj-accent); text-decoration: underline; }
+.node-intro-text { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.node-intro-text[data-open] { display: block; -webkit-line-clamp: unset; }
+.node-intro-toggle { min-height: 44px; margin-top: 4px; padding: 0; border: 0; display: inline-flex; align-items: center; gap: 4px; background: none; color: var(--xj-accent); font-size: var(--xj-font-small); font-weight: 600; }
+.node-intro-toggle svg { transition: transform .2s; }
+.node-intro-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }

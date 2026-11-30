@@ -8,10 +8,11 @@ const mock = vi.hoisted(() => ({
   hooks: [] as unknown[], parentHooks: [] as unknown[], parent: false,
   index: 0, effects: [] as Array<() => void>, componentKey: '',
   listeners: new Map<string, Set<() => void>>(),
-  getPosts: vi.fn(), readCache: vi.fn(), writeCache: vi.fn(),
+  getPosts: vi.fn(), readCache: vi.fn(), writeCache: vi.fn(), todayCard: vi.fn(() => null),
 }))
 vi.mock('~/features/session/session', () => ({ useStoredSession: () => ({ session: mock.session, isReady: true }) }))
 vi.mock('./api', () => ({ getPosts: mock.getPosts, readCachedFeed: mock.readCache, writeCachedFeed: mock.writeCache }))
+vi.mock('./TodayRuralCard', () => ({ default: mock.todayCard }))
 vi.mock('~/components/PostList', () => ({ PostList: () => null }))
 vi.mock('~/components/AutoLoadMore', () => ({ AutoLoadMore: () => null }))
 vi.mock('react', async (original) => ({
@@ -44,7 +45,7 @@ vi.mock('react', async (original) => ({
   },
 }))
 
-import { PlazaPage } from './PlazaPage'
+import { homeArchivedTags, PlazaPage, THANKS_FOLD_THRESHOLD } from './PlazaPage'
 
 function feed(id: string, tagged = true, cursor: string | null = '2'): PostFeed {
   return { posts: [{
@@ -53,6 +54,14 @@ function feed(id: string, tagged = true, cursor: string | null = '2'): PostFeed 
     record: { text: tagged ? `#活动 ${id}` : id, createdAt: '2026-10-13T00:00:00Z', ...(tagged ? { xjdaoCategory: 'activity' } : {}) },
     indexedAt: '2026-10-13T00:00:00Z', likeCount: 0, repostCount: 0, replyCount: 0,
   } as PostView], cursor }
+}
+function postsOf(texts: string[], cursor: string | null = null, createdAt = new Date().toISOString()): PostFeed {
+  return { posts: texts.map((text, index) => ({
+    uri: `at://did:alice/app.bsky.feed.post/t${index}`, cid: `t${index}`,
+    author: { did: 'did:alice', handle: 'alice.example' },
+    record: { text, createdAt, xjdaoCategory: 'post' },
+    indexedAt: createdAt, likeCount: 0, repostCount: 0, replyCount: 0,
+  } as PostView)), cursor }
 }
 function elements(node: ReactNode): Array<ReactElement<Record<string, unknown>>> {
   if (Array.isArray(node)) return node.flatMap(elements)
@@ -79,6 +88,9 @@ function visit(props: Parameters<typeof PlazaPage>[0]) {
     render,
     posts: () => render().find((node) => Array.isArray(node.props.posts))!.props.posts as PostView[],
     more: () => render().find((node) => typeof node.props.onLoadMore === 'function')!.props.onLoadMore as () => Promise<void>,
+    autoLoadMore: () => render().some((node) => typeof node.props.onLoadMore === 'function'),
+    hint: () => render().some((node) => node.props.className === 'plaza-more-hint'),
+    hasTodayCard: () => render().some((node) => node.type === mock.todayCard),
     settle: async () => { await Promise.resolve(); await Promise.resolve(); render() },
     refresh: () => { mock.listeners.get('posts-changed')?.forEach((listener) => listener()); render() },
   }
@@ -141,4 +153,63 @@ it('continues to reuse the full-home cache for the ordinary plaza, including pos
   expect(page.posts().map((post) => post.record.text)).toEqual(['full-home-refreshed'])
   expect(mock.readCache).toHaveBeenCalledWith('did:alice')
   expect(mock.getPosts).not.toHaveBeenCalled(); expect(mock.writeCache).not.toHaveBeenCalled()
+})
+
+it('keeps today’s #谢谢 posts in the home feed while there are fewer than five, and always hides #乡建日报', async () => {
+  mock.readCache.mockReturnValue(postsOf([
+    '普通帖子',
+    '#谢谢 谢谢老李', '#谢谢 谢谢老王', '#谢谢 谢谢小李', '#谢谢 谢谢老张',
+    '#乡建日报 11月28日工作安排',
+  ]))
+  const page = visit({ initialFeed: postsOf([]), banners: [] })
+  page.render(); await page.settle()
+  expect(page.posts().map((post) => post.record.text)).toEqual([
+    '普通帖子',
+    '#谢谢 谢谢老李', '#谢谢 谢谢老王', '#谢谢 谢谢小李', '#谢谢 谢谢老张',
+  ])
+  expect(page.hasTodayCard()).toBe(true)
+})
+
+it('folds today’s #谢谢 posts away once five of them are pulled in', async () => {
+  mock.readCache.mockReturnValue(postsOf([
+    '普通帖子',
+    '#谢谢 谢谢老李', '#谢谢 谢谢老王', '#谢谢 谢谢小李', '#谢谢 谢谢老张', '#谢谢 谢谢小赵',
+    '#乡建日报 11月28日工作安排',
+  ]))
+  const page = visit({ initialFeed: postsOf([]), banners: [] })
+  page.render(); await page.settle()
+  expect(page.posts().map((post) => post.record.text)).toEqual(['普通帖子'])
+})
+
+it('counts only today’s #谢谢 posts towards the fold threshold', async () => {
+  expect(THANKS_FOLD_THRESHOLD).toBe(5)
+  const today = new Date(); today.setHours(1, 0, 0, 0)
+  const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1)
+  const todayPosts = postsOf(Array.from({ length: THANKS_FOLD_THRESHOLD - 1 }, (_, index) => `#谢谢 今天${index}`), null, today.toISOString()).posts
+  const oldPosts = postsOf(['#谢谢 昨天一', '#谢谢 昨天二'], null, yesterday.toISOString()).posts
+  expect(homeArchivedTags([...todayPosts, ...oldPosts])).toEqual(['乡建日报'])
+  const fifth = postsOf(['#谢谢 第五个'], null, today.toISOString()).posts
+  expect(homeArchivedTags([...todayPosts, ...oldPosts, ...fifth])).toEqual(['谢谢', '乡建日报'])
+})
+
+it('shows the hidden tags again under their own tag and leaves the today card off that page', async () => {
+  mock.getPosts.mockResolvedValue(postsOf(['#谢谢 谢谢老李']))
+  const page = visit({ initialFeed: postsOf([]), banners: [], tag: '谢谢' })
+  page.render(); await page.settle()
+  expect(page.posts().map((post) => post.record.text)).toEqual(['#谢谢 谢谢老李'])
+  expect(mock.getPosts).toHaveBeenCalledWith({ data: { accessJwt: 'alice-jwt', did: 'did:alice', tag: '谢谢' } })
+  expect(page.hasTodayCard()).toBe(false)
+})
+
+it('stops auto-loading after two pages that are filtered out and offers the #谢谢 list instead', async () => {
+  mock.readCache.mockReturnValue(postsOf(['#谢谢 谢谢老李', '#谢谢 谢谢老王', '#谢谢 谢谢小李', '#谢谢 谢谢老张', '#谢谢 谢谢小赵'], 'c1'))
+  const page = visit({ initialFeed: postsOf([]), banners: [] })
+  page.render(); await page.settle()
+  expect(page.posts()).toEqual([])
+  expect(page.autoLoadMore()).toBe(true); expect(page.hint()).toBe(false)
+
+  mock.getPosts.mockResolvedValueOnce(postsOf(['#乡建日报 11月28日工作安排'], 'c2'))
+  await page.more()(); page.render()
+  expect(page.hint()).toBe(true)
+  expect(page.autoLoadMore()).toBe(false)
 })
