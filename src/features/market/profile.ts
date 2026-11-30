@@ -45,6 +45,9 @@ export function profileByHandle(handle: string): NodeProfile | null {
   return profiles.find((profile) => profile.handle.toLowerCase() === target) ?? null
 }
 
+/** 挂着「我们缺人」的节点数（市集节点栏底部那行用）。 */
+export const nodeNeedCount = new Set(needs.map((need) => need.node_id)).size
+
 /** 节点挂着的「我们缺人」需求；没有返回 null。 */
 export function needByNode(id: string): NodeNeed | null {
   return needs.find((need) => need.node_id === id) ?? null

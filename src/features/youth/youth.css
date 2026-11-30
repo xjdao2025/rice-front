@@ -1,0 +1,59 @@
+/* 想来乡村的年轻人：「假设我是」节点条、技能胶囊、来信卡、来信弹层、乡建页入口卡。 */
+
+.xj-need-bar { display: grid; gap: 10px; }
+.xj-need-bar__who { display: flex; align-items: center; gap: 8px; font-size: var(--xj-font-body); font-weight: 680; }
+
+/* 来信卡 */
+.xj-letter { padding: 20px 20px 16px 28px; display: grid; gap: 12px; text-align: left; color: inherit; }
+.xj-letter__top { min-height: 28px; padding-right: 72px; display: flex; flex-wrap: wrap; gap: 8px; }
+.xj-letter__story { margin: 0; font-size: var(--xj-font-body); line-height: 1.7; text-indent: -.5em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.xj-letter__row { display: flex; gap: 8px; font-size: var(--xj-font-small); line-height: 1.6; color: var(--xj-text-soft); }
+.xj-letter__row > b { flex: none; width: 2.5em; font-weight: 500; color: var(--xj-muted); }
+.xj-letter__sign { margin: 0; text-align: right; font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-text-soft); }
+.xj-letter__foot { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--xj-line); }
+.xj-postmark { position: absolute; top: 14px; right: 14px; width: 64px; height: 64px; border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--xj-accent) 70%, transparent);
+  display: grid; place-content: center; text-align: center; line-height: 1.15;
+  color: var(--xj-accent); font-size: 16px; font-weight: 500; transform: rotate(-8deg); opacity: .85; }
+.xj-postmark b { font-weight: 720; white-space: nowrap; }
+.xj-sheet .xj-postmark { position: static; flex: none; animation: xj-postmark-in 280ms var(--xj-ease-out) 120ms both; }
+@keyframes xj-postmark-in {
+  0%   { opacity: 0;   transform: rotate(-8deg) scale(1.06); }
+  70%  { opacity: .85; transform: rotate(-8deg) scale(.97); }
+  100% { opacity: .85; transform: rotate(-8deg) scale(1); }
+}
+.xj-youth-foot { margin: 32px 0 0; text-align: center; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+
+
+.xj-youth-head { margin: 0 0 24px; }
+.xj-youth-head h1 { margin: 0; font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-youth-head p { margin: 4px 0 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-need-bar__lead { display: flex; align-items: center; justify-content: space-between; }
+.xj-need-bar__lead > span { font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-need-bar__name { flex: 1; min-width: 0; }
+.xj-need-bar__text { margin: 0; font-size: var(--xj-font-small); line-height: 1.5; }
+.xj-youth-skills { margin-top: 16px; }
+.xj-youth-count { margin: 0 0 12px; font-size: var(--xj-font-small); color: var(--xj-muted); }
+.xj-letter__chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.xj-letter__row > span { flex: 1; min-width: 0; }
+.xj-youth-entry { margin-top: 12px; display: grid; gap: 8px; color: inherit; text-decoration: none; }
+.xj-youth-entry__head { display: flex; align-items: center; gap: 8px; }
+.xj-youth-entry__head svg { flex: none; width: 24px; height: 24px; color: var(--xj-accent); }
+.xj-youth-entry__title { font-size: var(--xj-font-lead); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-youth-entry__sub { font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-youth-sheet-head { display: flex; gap: 12px; align-items: flex-start; }
+.xj-youth-sheet-head > div { flex: 1; min-width: 0; }
+.xj-youth-sheet-title-row { display: flex; align-items: center; gap: 8px; }
+.xj-youth-sheet-meta { margin: 4px 0 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-youth-sheet-story { margin: 0; font-size: var(--xj-font-body); line-height: 1.75; }
+.xj-youth-sheet-kv { display: grid; grid-template-columns: 3.2em 1fr; gap: 10px 8px; font-size: var(--xj-font-body); line-height: 1.55; }
+.xj-youth-sheet-kv > b { font-size: var(--xj-font-small); font-weight: 500; color: var(--xj-muted); padding-top: 2px; }
+.xj-youth-sheet-kv > span { min-width: 0; }
+.xj-youth-sheet-kv__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.xj-youth-sheet-note { margin: 0; text-align: center; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.xj-youth-sheet { display: grid; gap: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xj-sheet .xj-postmark { animation-delay: 0s !important; }
+}

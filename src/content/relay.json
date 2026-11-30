@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "relays": [
+    {
+      "id": "r-sample-rice",
+      "sample": true,
+      "title": "一袋稻谷走了三个节点",
+      "origin": "从屏南的米农老伯开始",
+      "steps": [
+        { "at": "2026-11-17", "from": { "name": "米农老伯", "node": "屏南爱故乡合作社" }, "to": { "name": "返乡青年", "node": "屏南爱故乡合作社" }, "what": "送了一袋新稻谷，一早带我下田认稻子", "amount": null, "source": "help" },
+        { "at": "2026-11-19", "from": { "name": "返乡青年", "node": "屏南爱故乡合作社" }, "to": { "name": "种子交换志愿者", "node": "云南云丰耕乡合作社" }, "what": "你在办种子交换，这袋稻谷寄给你", "amount": 20, "source": "grains" },
+        { "at": "2026-11-22", "from": { "name": "种子交换志愿者", "node": "云南云丰耕乡合作社" }, "to": { "name": "厨房阿姨", "node": "云南云丰耕乡合作社" }, "what": "交换会那天的午饭，阿姨一个人做了 40 份", "amount": null, "source": "thanks" },
+        { "at": "2026-11-24", "from": { "name": "厨房阿姨", "node": "云南云丰耕乡合作社" }, "to": { "name": "酿醋学徒", "node": "晋土耕耘" }, "what": "听说你远道去学酿醋，路费贴一点", "amount": 30, "source": "grains" },
+        { "at": "2026-11-26", "from": { "name": "酿醋学徒", "node": "晋土耕耘" }, "to": { "name": "酿醋老师傅", "node": "晋土耕耘" }, "what": "教了三天，一句没嫌我笨", "amount": 20, "source": "grains" }
+      ]
+    },
+    {
+      "id": "r-sample-breakfast",
+      "sample": true,
+      "title": "黑客松里的一顿早饭",
+      "origin": "从绿洲农场的伙伴开始",
+      "steps": [
+        { "at": "2026-11-27", "from": { "name": "农场伙伴", "node": "广州国仁绿洲农场" }, "to": { "name": "小禾", "node": "广州国仁绿洲农场" }, "what": "凌晨赶路过来，给我留了两个面饼", "amount": 10, "source": "grains" },
+        { "at": "2026-11-28", "from": { "name": "小禾", "node": "广州国仁绿洲农场" }, "to": { "name": "签到处志愿者", "node": "国仁乡建" }, "what": "半夜到场，帮我找到了房间号", "amount": 20, "source": "grains" },
+        { "at": "2026-11-28", "from": { "name": "签到处志愿者", "node": "国仁乡建" }, "to": { "name": "迷路的参赛者", "node": "国仁乡建" }, "what": "陪着走到会场，顺手把充电线借了出去", "amount": null, "source": "help" }
+      ]
+    },
+    {
+      "id": "r-sample-spawn",
+      "sample": true,
+      "title": "一包菌种",
+      "origin": "从份额农园的菜农开始",
+      "steps": [
+        { "at": "2026-11-25", "from": { "name": "菜农", "node": "绿手指份额农园" }, "to": { "name": "新来的会员", "node": "绿手指份额农园" }, "what": "第一次种菇，菌种分了我一半", "amount": null, "source": "help" },
+        { "at": "2026-11-28", "from": { "name": "新来的会员", "node": "绿手指份额农园" }, "to": { "name": "菜农", "node": "绿手指份额农园" }, "what": "第一批菇出了，送一点稻米回去", "amount": 10, "source": "grains" }
+      ]
+    }
+  ]
+}

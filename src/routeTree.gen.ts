@@ -27,6 +27,7 @@ import { Route as AllianceDocumentsRouteImport } from './routes/alliance.documen
 import { Route as AllianceExchangeRouteImport } from './routes/alliance.exchange'
 import { Route as AllianceGrainGrantsRouteImport } from './routes/alliance.grain-grants'
 import { Route as AllianceNodesRouteImport } from './routes/alliance.nodes'
+import { Route as AllianceYouthRouteImport } from './routes/alliance.youth'
 import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as MeIndexRouteImport } from './routes/me.index'
 import { Route as MeEventsRouteImport } from './routes/me.events'
@@ -37,10 +38,15 @@ import { Route as MeSettingsRouteImport } from './routes/me.settings'
 import { Route as MeTasksRouteImport } from './routes/me.tasks'
 import { Route as NodesNodeIdRouteImport } from './routes/nodes.$nodeId'
 import { Route as ProfileActorRouteImport } from './routes/profile.$actor'
+import { Route as RelayIndexRouteImport } from './routes/relay.index'
+import { Route as RelayIdRouteImport } from './routes/relay.$id'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
 import { Route as TasksTaskIdRouteImport } from './routes/tasks.$taskId'
 import { Route as TasksNewRouteImport } from './routes/tasks.new'
 import { Route as AllianceAnnouncementsIdRouteImport } from './routes/alliance.announcements.$id'
+import { Route as AllianceBaishitongIndexRouteImport } from './routes/alliance.baishitong.index'
+import { Route as AllianceBaishitongIdRouteImport } from './routes/alliance.baishitong.$id'
+import { Route as AllianceBaishitongShareRouteImport } from './routes/alliance.baishitong.share'
 import { Route as AllianceProposalsIdRouteImport } from './routes/alliance.proposals.$id'
 import { Route as MeGrainsReceiveRouteImport } from './routes/me.grains_.receive'
 import { Route as MeGrainsSendRouteImport } from './routes/me.grains_.send'
@@ -149,6 +155,11 @@ const AllianceNodesRoute = AllianceNodesRouteImport.update({
   path: '/nodes',
   getParentRoute: () => AllianceRoute,
 } as any)
+const AllianceYouthRoute = AllianceYouthRouteImport.update({
+  id: '/youth',
+  path: '/youth',
+  getParentRoute: () => AllianceRoute,
+} as any)
 const EventsEventIdRoute = EventsEventIdRouteImport.update({
   id: '/events_/$eventId',
   path: '/events/$eventId',
@@ -199,6 +210,16 @@ const ProfileActorRoute = ProfileActorRouteImport.update({
   path: '/profile/$actor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RelayIndexRoute = RelayIndexRouteImport.update({
+  id: '/relay/',
+  path: '/relay/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RelayIdRoute = RelayIdRouteImport.update({
+  id: '/relay/$id',
+  path: '/relay/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TasksIndexRoute = TasksIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -217,6 +238,21 @@ const TasksNewRoute = TasksNewRouteImport.update({
 const AllianceAnnouncementsIdRoute = AllianceAnnouncementsIdRouteImport.update({
   id: '/announcements/$id',
   path: '/announcements/$id',
+  getParentRoute: () => AllianceRoute,
+} as any)
+const AllianceBaishitongIndexRoute = AllianceBaishitongIndexRouteImport.update({
+  id: '/baishitong/',
+  path: '/baishitong/',
+  getParentRoute: () => AllianceRoute,
+} as any)
+const AllianceBaishitongIdRoute = AllianceBaishitongIdRouteImport.update({
+  id: '/baishitong/$id',
+  path: '/baishitong/$id',
+  getParentRoute: () => AllianceRoute,
+} as any)
+const AllianceBaishitongShareRoute = AllianceBaishitongShareRouteImport.update({
+  id: '/baishitong/share',
+  path: '/baishitong/share',
   getParentRoute: () => AllianceRoute,
 } as any)
 const AllianceProposalsIdRoute = AllianceProposalsIdRouteImport.update({
@@ -325,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/alliance/exchange': typeof AllianceExchangeRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/alliance/youth': typeof AllianceYouthRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
@@ -334,12 +371,16 @@ export interface FileRoutesByFullPath {
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
   '/profile/$actor': typeof ProfileActorRouteWithChildren
+  '/relay/$id': typeof RelayIdRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
   '/me/': typeof MeIndexRoute
+  '/relay/': typeof RelayIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
+  '/alliance/baishitong/$id': typeof AllianceBaishitongIdRoute
+  '/alliance/baishitong/share': typeof AllianceBaishitongShareRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
   '/me/grains/receive': typeof MeGrainsReceiveRoute
   '/me/grains/send': typeof MeGrainsSendRouteWithChildren
@@ -351,6 +392,7 @@ export interface FileRoutesByFullPath {
   '/nodes/$nodeId/tasks': typeof NodesNodeIdTasksRoute
   '/profile/$actor/followers': typeof ProfileActorFollowersRoute
   '/profile/$actor/following': typeof ProfileActorFollowingRoute
+  '/alliance/baishitong/': typeof AllianceBaishitongIndexRoute
   '/me/settings/': typeof MeSettingsIndexRoute
   '/profile/$actor/': typeof ProfileActorIndexRoute
   '/me/grains/send/scan': typeof MeGrainsSendScanRoute
@@ -373,6 +415,7 @@ export interface FileRoutesByTo {
   '/alliance/exchange': typeof AllianceExchangeRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/alliance/youth': typeof AllianceYouthRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
@@ -380,12 +423,16 @@ export interface FileRoutesByTo {
   '/me/posts': typeof MePostsRoute
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/relay/$id': typeof RelayIdRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance': typeof AllianceIndexRoute
   '/me': typeof MeIndexRoute
+  '/relay': typeof RelayIndexRoute
   '/tasks': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
+  '/alliance/baishitong/$id': typeof AllianceBaishitongIdRoute
+  '/alliance/baishitong/share': typeof AllianceBaishitongShareRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
   '/me/grains/receive': typeof MeGrainsReceiveRoute
   '/me/grains/send': typeof MeGrainsSendRouteWithChildren
@@ -397,6 +444,7 @@ export interface FileRoutesByTo {
   '/nodes/$nodeId/tasks': typeof NodesNodeIdTasksRoute
   '/profile/$actor/followers': typeof ProfileActorFollowersRoute
   '/profile/$actor/following': typeof ProfileActorFollowingRoute
+  '/alliance/baishitong': typeof AllianceBaishitongIndexRoute
   '/me/settings': typeof MeSettingsIndexRoute
   '/profile/$actor': typeof ProfileActorIndexRoute
   '/me/grains/send/scan': typeof MeGrainsSendScanRoute
@@ -423,6 +471,7 @@ export interface FileRoutesById {
   '/alliance/exchange': typeof AllianceExchangeRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/alliance/youth': typeof AllianceYouthRoute
   '/events_/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
@@ -432,12 +481,16 @@ export interface FileRoutesById {
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
   '/profile/$actor': typeof ProfileActorRouteWithChildren
+  '/relay/$id': typeof RelayIdRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
   '/me/': typeof MeIndexRoute
+  '/relay/': typeof RelayIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
+  '/alliance/baishitong/$id': typeof AllianceBaishitongIdRoute
+  '/alliance/baishitong/share': typeof AllianceBaishitongShareRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
   '/me/grains_/receive': typeof MeGrainsReceiveRoute
   '/me/grains_/send': typeof MeGrainsSendRouteWithChildren
@@ -449,6 +502,7 @@ export interface FileRoutesById {
   '/nodes_/$nodeId/tasks': typeof NodesNodeIdTasksRoute
   '/profile/$actor/followers': typeof ProfileActorFollowersRoute
   '/profile/$actor/following': typeof ProfileActorFollowingRoute
+  '/alliance/baishitong/': typeof AllianceBaishitongIndexRoute
   '/me/settings/': typeof MeSettingsIndexRoute
   '/profile/$actor/': typeof ProfileActorIndexRoute
   '/me/grains_/send/scan': typeof MeGrainsSendScanRoute
@@ -476,6 +530,7 @@ export interface FileRouteTypes {
     | '/alliance/exchange'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/alliance/youth'
     | '/events/$eventId'
     | '/me/events'
     | '/me/grains'
@@ -485,12 +540,16 @@ export interface FileRouteTypes {
     | '/me/tasks'
     | '/nodes/$nodeId'
     | '/profile/$actor'
+    | '/relay/$id'
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance/'
     | '/me/'
+    | '/relay/'
     | '/tasks/'
     | '/alliance/announcements/$id'
+    | '/alliance/baishitong/$id'
+    | '/alliance/baishitong/share'
     | '/alliance/proposals/$id'
     | '/me/grains/receive'
     | '/me/grains/send'
@@ -502,6 +561,7 @@ export interface FileRouteTypes {
     | '/nodes/$nodeId/tasks'
     | '/profile/$actor/followers'
     | '/profile/$actor/following'
+    | '/alliance/baishitong/'
     | '/me/settings/'
     | '/profile/$actor/'
     | '/me/grains/send/scan'
@@ -524,6 +584,7 @@ export interface FileRouteTypes {
     | '/alliance/exchange'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/alliance/youth'
     | '/events/$eventId'
     | '/me/events'
     | '/me/grains'
@@ -531,12 +592,16 @@ export interface FileRouteTypes {
     | '/me/posts'
     | '/me/tasks'
     | '/nodes/$nodeId'
+    | '/relay/$id'
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance'
     | '/me'
+    | '/relay'
     | '/tasks'
     | '/alliance/announcements/$id'
+    | '/alliance/baishitong/$id'
+    | '/alliance/baishitong/share'
     | '/alliance/proposals/$id'
     | '/me/grains/receive'
     | '/me/grains/send'
@@ -548,6 +613,7 @@ export interface FileRouteTypes {
     | '/nodes/$nodeId/tasks'
     | '/profile/$actor/followers'
     | '/profile/$actor/following'
+    | '/alliance/baishitong'
     | '/me/settings'
     | '/profile/$actor'
     | '/me/grains/send/scan'
@@ -573,6 +639,7 @@ export interface FileRouteTypes {
     | '/alliance/exchange'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/alliance/youth'
     | '/events_/$eventId'
     | '/me/events'
     | '/me/grains'
@@ -582,12 +649,16 @@ export interface FileRouteTypes {
     | '/me/tasks'
     | '/nodes/$nodeId'
     | '/profile/$actor'
+    | '/relay/$id'
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance/'
     | '/me/'
+    | '/relay/'
     | '/tasks/'
     | '/alliance/announcements/$id'
+    | '/alliance/baishitong/$id'
+    | '/alliance/baishitong/share'
     | '/alliance/proposals/$id'
     | '/me/grains_/receive'
     | '/me/grains_/send'
@@ -599,6 +670,7 @@ export interface FileRouteTypes {
     | '/nodes_/$nodeId/tasks'
     | '/profile/$actor/followers'
     | '/profile/$actor/following'
+    | '/alliance/baishitong/'
     | '/me/settings/'
     | '/profile/$actor/'
     | '/me/grains_/send/scan'
@@ -624,6 +696,8 @@ export interface RootRouteChildren {
   EventsEventIdRoute: typeof EventsEventIdRoute
   NodesNodeIdRoute: typeof NodesNodeIdRoute
   ProfileActorRoute: typeof ProfileActorRouteWithChildren
+  RelayIdRoute: typeof RelayIdRoute
+  RelayIndexRoute: typeof RelayIndexRoute
   NodesNodeIdEventsRoute: typeof NodesNodeIdEventsRoute
   NodesNodeIdFundRoute: typeof NodesNodeIdFundRoute
   NodesNodeIdGrainsRoute: typeof NodesNodeIdGrainsRoute
@@ -760,6 +834,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AllianceNodesRouteImport
       parentRoute: typeof AllianceRoute
     }
+    '/alliance/youth': {
+      id: '/alliance/youth'
+      path: '/youth'
+      fullPath: '/alliance/youth'
+      preLoaderRoute: typeof AllianceYouthRouteImport
+      parentRoute: typeof AllianceRoute
+    }
     '/events_/$eventId': {
       id: '/events_/$eventId'
       path: '/events/$eventId'
@@ -830,6 +911,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileActorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/relay/': {
+      id: '/relay/'
+      path: '/relay'
+      fullPath: '/relay/'
+      preLoaderRoute: typeof RelayIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relay/$id': {
+      id: '/relay/$id'
+      path: '/relay/$id'
+      fullPath: '/relay/$id'
+      preLoaderRoute: typeof RelayIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tasks/': {
       id: '/tasks/'
       path: '/'
@@ -856,6 +951,27 @@ declare module '@tanstack/react-router' {
       path: '/announcements/$id'
       fullPath: '/alliance/announcements/$id'
       preLoaderRoute: typeof AllianceAnnouncementsIdRouteImport
+      parentRoute: typeof AllianceRoute
+    }
+    '/alliance/baishitong/': {
+      id: '/alliance/baishitong/'
+      path: '/baishitong'
+      fullPath: '/alliance/baishitong/'
+      preLoaderRoute: typeof AllianceBaishitongIndexRouteImport
+      parentRoute: typeof AllianceRoute
+    }
+    '/alliance/baishitong/$id': {
+      id: '/alliance/baishitong/$id'
+      path: '/baishitong/$id'
+      fullPath: '/alliance/baishitong/$id'
+      preLoaderRoute: typeof AllianceBaishitongIdRouteImport
+      parentRoute: typeof AllianceRoute
+    }
+    '/alliance/baishitong/share': {
+      id: '/alliance/baishitong/share'
+      path: '/baishitong/share'
+      fullPath: '/alliance/baishitong/share'
+      preLoaderRoute: typeof AllianceBaishitongShareRouteImport
       parentRoute: typeof AllianceRoute
     }
     '/alliance/proposals/$id': {
@@ -985,9 +1101,13 @@ interface AllianceRouteChildren {
   AllianceExchangeRoute: typeof AllianceExchangeRoute
   AllianceGrainGrantsRoute: typeof AllianceGrainGrantsRoute
   AllianceNodesRoute: typeof AllianceNodesRoute
+  AllianceYouthRoute: typeof AllianceYouthRoute
   AllianceIndexRoute: typeof AllianceIndexRoute
   AllianceAnnouncementsIdRoute: typeof AllianceAnnouncementsIdRoute
+  AllianceBaishitongIdRoute: typeof AllianceBaishitongIdRoute
+  AllianceBaishitongShareRoute: typeof AllianceBaishitongShareRoute
   AllianceProposalsIdRoute: typeof AllianceProposalsIdRoute
+  AllianceBaishitongIndexRoute: typeof AllianceBaishitongIndexRoute
 }
 
 const AllianceRouteChildren: AllianceRouteChildren = {
@@ -995,9 +1115,13 @@ const AllianceRouteChildren: AllianceRouteChildren = {
   AllianceExchangeRoute: AllianceExchangeRoute,
   AllianceGrainGrantsRoute: AllianceGrainGrantsRoute,
   AllianceNodesRoute: AllianceNodesRoute,
+  AllianceYouthRoute: AllianceYouthRoute,
   AllianceIndexRoute: AllianceIndexRoute,
   AllianceAnnouncementsIdRoute: AllianceAnnouncementsIdRoute,
+  AllianceBaishitongIdRoute: AllianceBaishitongIdRoute,
+  AllianceBaishitongShareRoute: AllianceBaishitongShareRoute,
   AllianceProposalsIdRoute: AllianceProposalsIdRoute,
+  AllianceBaishitongIndexRoute: AllianceBaishitongIndexRoute,
 }
 
 const AllianceRouteWithChildren = AllianceRoute._addFileChildren(
@@ -1118,6 +1242,8 @@ const rootRouteChildren: RootRouteChildren = {
   EventsEventIdRoute: EventsEventIdRoute,
   NodesNodeIdRoute: NodesNodeIdRoute,
   ProfileActorRoute: ProfileActorRouteWithChildren,
+  RelayIdRoute: RelayIdRoute,
+  RelayIndexRoute: RelayIndexRoute,
   NodesNodeIdEventsRoute: NodesNodeIdEventsRoute,
   NodesNodeIdFundRoute: NodesNodeIdFundRoute,
   NodesNodeIdGrainsRoute: NodesNodeIdGrainsRoute,

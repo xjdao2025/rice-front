@@ -1,0 +1,83 @@
+/* 善意接力：竖向稻穗（详情）、横向小穗（列表卡 / 乡建页细行）、列表卡、账目三栏。 */
+
+/* ---------- 页面标题 / 副标题 / 页脚 ---------- */
+.xj-relay-list-head { margin: 0 0 6px; font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-page-sub { margin: 0 0 20px; font-size: var(--xj-font-body); color: var(--xj-text-soft); line-height: 1.55; }
+.xj-foot-note { margin: 24px 0 0; text-align: center; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.xj-foot-note--tight { margin-top: 16px; }
+
+/* ---------- 详情页标题 ---------- */
+.xj-relay-head__title { margin: 0; flex: 1; min-width: 0; font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+
+/* ---------- 详情页：链标题 / origin / 起点节点 ---------- */
+.xj-relay-detail-title { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-relay-detail-title > span:first-child { flex: 1; min-width: 0; }
+.xj-relay-origin-text { margin: 0 0 16px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-relay-origin { display: flex; padding-left: 44px; margin: 0 0 16px; }
+
+/* ---------- 账目三栏 ---------- */
+.xj-relay-ledger { display: grid; grid-template-columns: repeat(3, 1fr); min-height: 72px; margin: 0 0 24px; border-top: 1px solid var(--xj-line); border-bottom: 1px solid var(--xj-line); }
+.xj-relay-ledger > div { display: grid; place-content: center; text-align: center; gap: 4px; }
+.xj-relay-ledger > div + div { border-left: 1px solid var(--xj-line); }
+.xj-relay-ledger b { font-size: var(--xj-font-heading); font-weight: 720; line-height: 1; font-variant-numeric: tabular-nums; }
+.xj-relay-ledger b small { margin-left: 2px; font-size: var(--xj-font-small); font-weight: 400; color: var(--xj-muted); }
+.xj-relay-ledger span { font-size: var(--xj-font-caption); color: var(--xj-muted); }
+
+/* ---------- 竖向稻穗：详情页 ---------- */
+.xj-relay-spike { position: relative; padding-left: 44px; }
+.xj-relay-axis { position: absolute; left: 21px; top: 14px; bottom: 8px; width: 2px; background: var(--xj-grain); opacity: .45;
+  transform-origin: top; animation: xj-relay-axis 420ms var(--xj-ease-out) both; }
+.xj-relay-axis::after { content: ""; position: absolute; left: -2px; bottom: -6px; width: 6px; height: 6px; border-radius: 50%; background: var(--xj-grain); }
+.xj-relay-row { position: relative; margin: 0 0 4px -8px; padding: 6px 8px 16px; --i: 0; --tilt: -28deg; }
+.xj-relay-row > .xj-relay-grain { position: absolute; left: -22px; top: 6px; width: 14px; height: 22px; transform-origin: 50% 100%;
+  transform: rotate(var(--tilt)); animation: xj-relay-hang 240ms var(--xj-ease-out) both; animation-delay: calc(80ms + 60ms * min(var(--i), 6)); }
+.xj-relay-row__body { animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) both; animation-delay: calc(80ms + 60ms * min(var(--i), 6)); }
+.xj-relay-row__head { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: var(--xj-font-small); font-weight: 650; color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+.xj-relay-row__head .xj-grain-amount { margin-left: auto; }
+.xj-relay-row__who { margin: 2px 0 0; font-size: var(--xj-font-body); font-weight: 600; line-height: 1.45; color: var(--xj-text); }
+.xj-relay-row__who i { font-style: normal; color: var(--xj-muted); font-weight: 400; padding: 0 4px; }
+.xj-relay-row__what { margin: 2px 0 0; font-size: var(--xj-font-body); line-height: 1.6; color: var(--xj-text); }
+.xj-relay-knot { position: relative; display: flex; align-items: center; gap: 8px; margin: 0 0 16px; animation: xj-rise-in var(--xj-dur-state) var(--xj-ease-out) both; animation-delay: calc(80ms + 60ms * min(var(--i), 6)); }
+.xj-relay-knot::before { content: ""; position: absolute; left: -30px; width: 14px; height: 2px; background: var(--xj-grain); }
+.xj-relay-knot__word { font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-relay-tip { margin: 0; font-size: var(--xj-font-small); color: var(--xj-muted); }
+.xj-relay-grain--hollow path:first-child { fill: var(--xj-surface); stroke: var(--xj-grain); stroke-width: 1.5px; }
+.xj-relay-grain--hollow path + path { display: none; }
+@keyframes xj-relay-axis { from { transform: scaleY(0); } }
+@keyframes xj-relay-hang { from { opacity: 0; transform: rotate(0) scale(.6); } }
+
+/* ---------- 横向小穗：列表卡、乡建页细行 ---------- */
+.xj-relay-strip { position: relative; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 4px; transform-origin: left center; }
+.xj-relay-strip::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--xj-grain); opacity: .45; }
+.xj-relay-strip > .xj-relay-grain { position: relative; flex: none; width: 10px; height: 16px; transform: translateY(-8px) rotate(35deg); }
+.xj-relay-strip > .xj-relay-grain.is-down { transform: translateY(8px) rotate(145deg); }
+.xj-relay-strip > .xj-relay-more { position: relative; padding: 0 6px; background: inherit; font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-text-soft); }
+.xj-relay-strip--mini { height: 24px; gap: 6px; padding: 0 2px; }
+.xj-relay-strip--mini > .xj-relay-grain { width: 8px; height: 13px; transform: translateY(-6px) rotate(35deg); }
+.xj-relay-strip--mini > .xj-relay-grain.is-down { transform: translateY(6px) rotate(145deg); }
+
+/* ---------- 列表卡 ---------- */
+.xj-relay-card { display: grid; gap: 6px; width: 100%; text-align: left; border: 0; font: inherit; color: inherit; text-decoration: none; }
+.xj-relay-card__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--xj-font-lead); font-weight: 720; line-height: 1.35; color: var(--xj-text); }
+.xj-relay-card__title span:first-child { flex: 1; min-width: 0; }
+.xj-relay-card__origin { margin: 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-relay-card__meta { margin: 0; font-size: var(--xj-font-small); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- 详情页按钮组 ---------- */
+.xj-relay-actions { margin-top: 28px; display: grid; gap: 12px; }
+
+/* ---------- 乡建页「善意接力」细行 ---------- */
+.xj-today-relay { width: 100%; margin-top: 12px; min-height: 56px; padding: 0 12px 0 14px; border: 0; border-radius: var(--xj-radius-sm); display: flex; align-items: center; gap: 12px;
+  background: var(--xj-surface); box-shadow: var(--xj-shadow-card); font: inherit; color: var(--xj-text); text-align: left; text-decoration: none; cursor: pointer;
+  transition: transform var(--xj-dur-press) var(--xj-ease-out), box-shadow var(--xj-dur-press) var(--xj-ease-out); }
+.xj-today-relay:active { transform: scale(.98); box-shadow: 0 1px 2px rgba(23,61,47,.05); }
+.xj-today-relay .xj-relay-strip { background: var(--xj-surface); }
+.xj-today-relay__text { flex: 1; font-size: var(--xj-font-small); font-weight: 650; }
+.xj-today-relay__text small { font-size: var(--xj-font-small); font-weight: 400; color: var(--xj-text-soft); }
+.xj-today-relay > svg:last-child { width: 20px; height: 20px; color: var(--xj-muted); }
+
+/* 减少动态：挂上/进场动画错开延迟归零，直接终态（全局规则只清时长，不清延迟）。 */
+@media (prefers-reduced-motion: reduce) {
+  .xj-relay-grain, .xj-relay-row__body, .xj-relay-knot, .xj-relay-strip { animation-delay: 0ms !important; }
+}
+

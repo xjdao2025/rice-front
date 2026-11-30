@@ -1,0 +1,10 @@
+{
+  "apps": [
+    {"id": "xjdao-code", "name": "乡建 DAO 开源代码", "desc": "官网、后端都开源，想一起改的看这里", "url": "https://github.com/xjdao2025"}
+  ],
+  "works": [
+    {"id": "work-patrol-robot", "name": "多功能巡田机器人", "desc": "帮农人巡田的机器人", "by": "周宝路、农世星等", "edition": "首届·屏南", "mine": false, "cover": null, "links": [], "report": "https://mp.weixin.qq.com/s?__biz=MzU2MjkzOTk1Mw==&mid=2247580085&idx=1&sn=e5832ba41fb8fa76555bf7f1c7f2a6c6", "sample": false},
+    {"id": "work-huohuang", "name": "非遗黄酒可溯源推广小程序", "desc": "让屏南黄酒能查来历、好推广", "by": "许明鑫与上海、北京、本地新老村民组队", "edition": "首届·屏南", "mine": false, "cover": null, "links": [], "report": "https://mp.weixin.qq.com/s?__biz=MzU2MjkzOTk1Mw==&mid=2247580085&idx=1&sn=e5832ba41fb8fa76555bf7f1c7f2a6c6", "sample": false},
+    {"id": "work-chengxiang", "name": "数字城乡交流小程序", "desc": "对接城乡人才、资源和交流渠道", "by": "胡文亮（龙潭民宿主）与北上广程序员、设计师", "edition": "首届·屏南", "mine": false, "cover": null, "links": [], "report": "https://mp.weixin.qq.com/s?__biz=MzU2MjkzOTk1Mw==&mid=2247580085&idx=1&sn=e5832ba41fb8fa76555bf7f1c7f2a6c6", "sample": false}
+  ]
+}

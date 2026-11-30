@@ -16,7 +16,7 @@ import { beijingDateTimeValue } from '~/lib/date-time'
 import { authorDisplayName } from '~/lib/format'
 import type { PostView } from '~/lib/models'
 import { NodeCard } from '~/features/market/NodeCard'
-import { marketNodes, regionChips, regionOf } from '~/features/market/profile'
+import { marketNodes, nodeNeedCount, regionChips, regionOf } from '~/features/market/profile'
 import { loadVendors, type Vendor } from '~/features/market/vendors'
 import '~/features/market/market.css'
 import { useStoredSession } from '~/features/session/session'
@@ -397,6 +397,7 @@ export function ExchangePage({ data, tab, region, onTabChange, onRegionChange, o
               title="这个地区还没有节点"
               actions={<button type="button" className="xj-btn xj-btn--secondary xj-btn--sm" onClick={() => onRegionChange('')}>看全部地区</button>}
             />}
+          <Link to="/alliance/youth" className="xj-link xj-node-market-link">有 {nodeNeedCount} 个节点在找人 → 想来乡村的年轻人</Link>
         </>
         : <>
           {tab === 'stalls' && stallAction(stallTop)}
