@@ -1,4 +1,5 @@
 import { Button } from '@astryxdesign/core/Button'
+import { Check } from 'lucide-react'
 import { TextArea } from '~/components/AutoTextArea'
 import { useBlocker, useNavigate, useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -19,9 +20,22 @@ import { useStoredSession } from '../session/session'
 import { createTextPost, createdPostView, prependCachedPost, uploadPostImage } from './api'
 import { deletePostDraft, readPostDraft, savePostDraft, type PostDraft } from './post-draft'
 import { errorMessage } from '~/lib/util'
+import './compose-topics.css'
 
 export type ComposeKind = 'post' | 'activity' | 'task'
 const composeKinds: Array<{ value: ComposeKind; label: string }> = [{ value: 'post', label: '发帖' }, { value: 'task', label: '发任务' }, { value: 'activity', label: '发活动' }]
+/** 发帖框下面一行话题胶囊，点一下在光标处插入「话题 + 空格」。 */
+export const POST_TOPICS = ['#谢谢', '#求助', '#活动']
+/** 话题后面得是结尾、空白、# 或标点才算已经有：#谢谢卡 不算已经有 #谢谢。前面不限，紧跟文字的 #谢谢 也算。 */
+export function hasTopic(text: string, topic: string) {
+  const escaped = topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`${escaped}(?=$|[\\s#，。！？、,.!?])`).test(text)
+}
+/** 在选区 [start, end) 处插入「话题 + 空格」，返回新正文和插入后的光标位置 */
+export function insertTopic(text: string, start: number, end: number, topic: string) {
+  const insertion = `${topic} `
+  return { text: text.slice(0, start) + insertion + text.slice(end), caret: start + insertion.length }
+}
 export type ComposeInitialData = {
   token: string
   kind: ComposeKind
@@ -90,6 +104,7 @@ function ComposeContent({ initialKind = 'post', editId, initialData }: ComposePa
   const [previews, setPreviews] = useState<Array<{ src: string; alt: string }>>([])
   const uploadedImages = useRef(new Map<File, PdsImage>())
   const postRequest = useRef<{ rkey: string; createdAt: string } | null>(loaded?.postDraft?.request ?? null)
+  const postBody = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!session || loaded) return
     let active = true
@@ -214,8 +229,18 @@ function ComposeContent({ initialKind = 'post', editId, initialData }: ComposePa
   const canPublishTask = canPublishToNode || session.user.node_member || session.user.can_publish_tasks || session.user.superuser
   const availableKinds = composeKinds.filter((item) => editId ? item.value === initialKind : item.value === 'post' || (item.value === 'task' ? canPublishTask : canPublishToNode))
   const selectKind = (value: ComposeKind) => { setKind(value); setVisitedKinds((visited) => visited.includes(value) ? visited : [...visited, value]) }
+  // 话题插到光标处；插完输入框重新聚焦，光标落在插入内容之后
+  const addTopic = (topic: string) => {
+    if (busy || hasTopic(text, topic)) return
+    const field = postBody.current?.querySelector('textarea')
+    const result = insertTopic(text, field ? field.selectionStart : text.length, field ? field.selectionEnd : text.length, topic)
+    setText(result.text)
+    window.setTimeout(() => { field?.focus(); field?.setSelectionRange(result.caret, result.caret) }, 0)
+  }
   return <div className="page compose-page">{availableKinds.length > 1 && <div className="compose-type-tabs filter-buttons" role="group" aria-label="发布类型">{availableKinds.map((item) => <Button label={item.label} variant="ghost" className={kind === item.value ? 'active' : undefined} aria-pressed={kind === item.value} isDisabled={submitting} onClick={() => selectKind(item.value)} key={item.value} />)}</div>}{notice && <p className="form-notice" role="status">{notice}</p>}
-    {!editId && <div hidden={kind !== 'post'}><div className="form-stack"><div><TextArea rows={4} isDisabled={busy} label="想分享什么" value={text} onChange={setText} placeholder="分享你的见闻、想法或近况… 输入 #话题" width="100%" /><p className="compose-character-count">{text.trim().length}/{MAX_POST_TEXT_LENGTH}</p></div><ImagePicker images={previews} onSelect={(selected) => setFiles((current) => [...current, ...selected])} onRemove={(index) => setFiles((current) => current.filter((_, i) => i !== index))} disabled={busy} />{error && <p className="form-error" role="alert">{error}</p>}<div className="publish-step-actions"><Button label="发布帖子" variant="primary" isLoading={busy} isDisabled={!session || (!text.trim() && !files.length) || text.trim().length > MAX_POST_TEXT_LENGTH || busy} clickAction={submit} /></div></div></div>}
+    {!editId && <div hidden={kind !== 'post'}><div className="form-stack"><div className="compose-post-body" ref={postBody}><TextArea rows={4} isDisabled={busy} label="想分享什么" value={text} onChange={setText} placeholder="分享你的见闻、想法或近况… 输入 #话题" width="100%" />
+      <div className="compose-topics" role="group" aria-label="话题">{POST_TOPICS.map((topic) => { const added = hasTopic(text, topic); return <button type="button" className="compose-topic" key={topic} aria-disabled={added || undefined} disabled={busy} onClick={() => addTopic(topic)}>{added ? <Check strokeWidth={1.75} aria-hidden="true" /> : null}{added ? topic.slice(1) : topic}</button> })}</div>
+      <p className="compose-character-count">{text.trim().length}/{MAX_POST_TEXT_LENGTH}</p></div><ImagePicker images={previews} onSelect={(selected) => setFiles((current) => [...current, ...selected])} onRemove={(index) => setFiles((current) => current.filter((_, i) => i !== index))} disabled={busy} />{error && <p className="form-error" role="alert">{error}</p>}<div className="publish-step-actions"><Button label="发布帖子" variant="primary" isLoading={busy} isDisabled={!session || (!text.trim() && !files.length) || text.trim().length > MAX_POST_TEXT_LENGTH || busy} clickAction={submit} /></div></div></div>}
     {canPublishToNode && visitedKinds.includes('activity') && <div hidden={kind !== 'activity'}><EventCreateForm key={session.token} session={session} nodes={publishNodes} initialDraft={loaded?.kind === 'activity' ? loaded.eventDraft : undefined} initialError={loaded?.eventDraftError} editing={Boolean(editId)} onPublished={id => published('activity', id)} onCloseStateChange={updateActivity} /></div>}
     {canPublishTask && visitedKinds.includes('task') && <div hidden={kind !== 'task'}><TaskCreatePage key={session.token} session={session} nodes={publishNodes} initialDraft={loaded?.kind === 'task' ? loaded.taskDraft : undefined} initialError={loaded?.taskDraftError} editing={Boolean(editId)} onPublished={id => { void published('task', id) }} onCloseStateChange={updateTask} /></div>}
     {confirmClose && <DetailDialog title={editId ? '放弃修改' : '保存草稿'} className="post-dialog business-dialog compose-close-dialog" onClose={() => { if (!savingDrafts) finishClose(false) }}><div className="business-panel form-stack"><p>{editId ? '修改尚未保存。确定离开吗？' : '有内容尚未保存。请问是保存草稿还是直接关闭？'}</p>{!editId && dirtyPost && <p className="muted">帖子草稿含图片，仅保存在当前浏览器，重新打开发布页面可继续编辑。</p>}{closeError && <p className="form-error" role="alert">{closeError}</p>}<div className="form-actions"><Button label={editId ? '放弃修改' : '直接关闭'} variant="secondary" isDisabled={savingDrafts} clickAction={() => finishClose(true)} />{editId ? <Button label="继续编辑" variant="primary" onClick={() => finishClose(false)} /> : <Button label="保存草稿" variant="primary" isLoading={savingDrafts} isDisabled={savingDrafts} clickAction={saveAndClose} />}</div></div></DetailDialog>}
