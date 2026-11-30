@@ -10,10 +10,15 @@ import { Avatar } from '~/components/Avatar'
 import { UserIdentity } from '~/components/UserIdentity'
 import { integerInputError } from '~/lib/integer-input'
 import type { RicePublicUser, RiceSession } from '~/lib/models'
+import { publicAttachmentUrl } from '~/lib/attachments'
+import { avatarUrl } from '~/lib/pds'
 import { readStoredSession, useStoredSession } from '../session/session'
 import { LoginLink } from '../session/LoginLink'
 import { findTransferRecipients, getWallet, sendPersonalGrains, type PersonalTransfer, type TransferRecipients } from './api'
 import { GrainScannerPage } from './GrainScannerPage'
+import { exportQrPng, QR_SAVE_FAILED } from './qr-export'
+
+import './receive-qr.css'
 import { errorMessage, requestIdFor, sendErrorMessage } from '~/lib/util'
 
 export function grainReceiveLink(origin: string, did: string) {
@@ -50,24 +55,60 @@ export function ReceiveGrainPage() {
   const { session } = useStoredSession()
   const [copyError, setCopyError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const qrRef = useRef<HTMLDivElement>(null)
   if (!session) return <LoginLink className="primary-link">登录后接收稻米</LoginLink>
   const link = grainReceiveLink(typeof window === 'undefined' ? '' : window.location.origin, session.pds.did)
+  const nickname = session.user.nickname || session.user.handle
+  const avatarSrc = session.user.avatar?.url
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setCopyError('') }
     catch { setCopyError('未能复制，请手动复制下方链接。') }
   }
-  return <div className="page business-panel form-stack">
-        <div className="grain-receive-card">
-          <div className="grain-receive-qr"><QRCode value={link} size={180} title="收稻米码" /></div>
-          <Avatar name={session.user.nickname || session.user.handle} src={session.user.avatar?.url} />
-          <strong>{session.user.nickname || session.user.handle}</strong>
-          <span className="muted">@{session.user.handle}</span>
+  const saveImage = async () => {
+    const svg = qrRef.current?.querySelector('svg')
+    if (!svg) { setSaveError(QR_SAVE_FAILED); return }
+    setSaving(true); setSaveError('')
+    try {
+      await exportQrPng(svg, { handle: session.user.handle, nickname, avatarUrl: avatarSrc ? publicAttachmentUrl(avatarUrl(avatarSrc)) : null })
+    } catch { setSaveError(QR_SAVE_FAILED) }
+    finally { setSaving(false) }
+  }
+  return <>
+        <div className="page business-panel form-stack grain-receive-page">
+          <h1>收稻米</h1>
+          <div className="grain-receive-card">
+            <div className="grain-receive-qr" ref={qrRef}><QRCode value={link} size={180} title="收稻米码" /></div>
+            <Avatar name={nickname} src={avatarSrc} />
+            <strong>{nickname}</strong>
+            <span className="muted">@{session.user.handle}</span>
+          </div>
+          <p>请对方扫码，核对账号后送稻米。</p>
+          <div className="grain-receive-actions">
+            <Button label={saving ? '正在生成…' : '保存图片'} variant="primary" isDisabled={saving} clickAction={saveImage} />
+            <Button label="打印" variant="secondary" onClick={() => window.print()} />
+          </div>
+          {saveError && <p className="inline-error" role="alert">{saveError}</p>}
+          <div className="form-actions"><Button label={copied ? '已复制' : '复制接收链接'} variant="ghost" clickAction={copy} /></div>
+          <a href={link} style={{ overflowWrap: 'anywhere' }}>{link}</a>
+          {copyError && <p className="inline-error" role="alert">{copyError}</p>}
         </div>
-        <p>请对方扫描收稻米码，核对一下账号后送稻米。</p>
-        <a href={link} style={{ overflowWrap: 'anywhere' }}>{link}</a>
-        {copyError && <p className="inline-error" role="alert">{copyError}</p>}
-        <div className="form-actions"><Button label={copied ? '已复制' : '复制接收链接'} variant="primary" clickAction={copy} /></div>
-      </div>
+        <PrintSheet link={link} nickname={nickname} handle={session.user.handle} avatarSrc={avatarSrc} />
+      </>
+}
+
+/** A4 一页四张 6cm × 9cm 收款卡，只在打印时显示（样式在 receive-qr.css 的 @media print 里）。 */
+export function PrintSheet({ link, nickname, handle, avatarSrc }: { link: string; nickname: string; handle: string; avatarSrc?: string | null }) {
+  return <div className="print-sheet" aria-hidden="true">
+    {[0, 1, 2, 3].map((index) => <article className="print-card" key={index}>
+      <strong className="print-card-title">扫码送我稻米</strong>
+      <div className="print-card-qr"><QRCode value={link} size={180} /></div>
+      <div className="print-card-person"><Avatar name={nickname} src={avatarSrc} /><span>{nickname}</span></div>
+      <span className="print-card-handle">@{handle}</span>
+      <span className="print-card-footer">乡建 DAO · xjdao.xyz</span>
+    </article>)}
+  </div>
 }
 
 /** 不带 nodeId 是个人送稻米;带上就是节点管理员从节点账户发放 */

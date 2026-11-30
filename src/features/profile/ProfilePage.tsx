@@ -43,7 +43,10 @@ export function ProfilePage({ initialData = null, initialError = '' }: { initial
             <Button label="节点稻米" variant="ghost" className={community ? 'active' : undefined} aria-pressed={!!community} onClick={() => selectCommunity(community?.id ?? communities[0].id)} />
           </div>
         ) : <span>我的稻米</span>}
-        <Button label="稻米记录" variant="ghost" isDisabled={!wallet} onClick={() => community ? void navigate({ to: '/nodes/$nodeId/grains', params: { nodeId: community.id } }) : void navigate({ to: '/me/grains' })}>稻米记录 →</Button>
+        <div className="grain-card-links">
+          {!community && <Button label="收款码" variant="ghost" href="/me/grains/receive" />}
+          <Button label="稻米记录" variant="ghost" isDisabled={!wallet} onClick={() => community ? void navigate({ to: '/nodes/$nodeId/grains', params: { nodeId: community.id } }) : void navigate({ to: '/me/grains' })}>稻米记录 →</Button>
+        </div>
       </header>
       {community && (communities.length > 1 ? (
         <label className="native-field">管理的节点
