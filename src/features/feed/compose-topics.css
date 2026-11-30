@@ -1,0 +1,10 @@
+/* 发帖框下面一行话题胶囊：44 高，点一下插入话题；正文里已有的显示「✓ 话题」、不再重复插 */
+.compose-post-body { display: grid; gap: 10px; min-width: 0; }
+.compose-post-body .compose-character-count { margin-top: 0; }
+.compose-topics { min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.compose-topics::-webkit-scrollbar { display: none; }
+.compose-topic { flex: none; min-height: 44px; padding: 0 18px; border: 1px solid var(--xj-line-strong); border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; background: var(--xj-surface); color: var(--xj-accent); font-size: var(--xj-font-body); font-weight: 600; white-space: nowrap; }
+.compose-topic:hover:not(:disabled):not([aria-disabled="true"]) { border-color: var(--xj-accent); }
+.compose-topic[aria-disabled="true"] { border-color: var(--xj-line); color: var(--xj-text-soft); cursor: default; }
+.compose-topic:disabled { opacity: .6; }
+.compose-topic svg { width: 16px; height: 16px; }
