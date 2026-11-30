@@ -1,4 +1,6 @@
 import { LoginLink } from '../session/LoginLink'
+import { loadCoop } from './coop-data'
+import { CoopEntry } from './CoopPage'
 import { ImageGroup } from '~/components/ContentImages'
 import { attachmentImages } from '~/lib/attachments'
 import { Button } from '@astryxdesign/core/Button'
@@ -48,6 +50,8 @@ function EventList({ nodeId, mine = false, initialPage, refreshError = '' }: Eve
     refreshError, loadPage,
   })
   return <div className={`page events-page${nodeId ? ' business-panel list-panel' : ''}`}><div className="business-heading"><h1>{mine ? '我的活动' : nodeId ? '节点活动' : '活动'}</h1>{session && !mine && !nodeId && <Link to="/me/events">我的活动</Link>}</div>
+    {/* 共创活动入口卡：只在全站活动页顶部显示，条数用 coop.json 的真实条数 */}
+    {!nodeId && !mine ? <CoopEntry events={loadCoop()} /> : null}
     {mine && <div className="filter-buttons">{(['applied', 'managed'] as const).map((value) => <Button key={value} label={value === 'applied' ? '我报名的' : '我管理的'} variant="ghost" className={tab === value ? 'active' : undefined} aria-pressed={tab === value} onClick={() => setTab(value)} />)}</div>}
     {mine && !session && isReady && <LoginLink className="primary-link">登录后查看我的活动</LoginLink>}
     {visibleError && <p className="inline-error" role="alert">{visibleError}</p>}{loading && (rows.length ? <p className="refresh-status" role="status">正在加载活动…</p> : <LoadingState label="正在加载活动…" />)}
