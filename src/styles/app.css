@@ -421,8 +421,16 @@ input:-webkit-autofill:focus {
 .social-profile-page, .people-list-page { max-width: var(--xj-content-width); padding-bottom: 72px; }
 .social-profile-card { margin: 12px; padding: 22px 16px 16px; border: 0; border-radius: var(--xj-radius-md); position: relative; display: flex; flex-direction: column; align-items: center; background: var(--xj-surface); box-shadow: var(--xj-shadow-card); text-align: center; }
 .social-profile-card h1 { margin: 12px 0 3px; font-size: 28px; }
-.social-profile-handle { margin: 0; color: var(--xj-muted); font-size: var(--xj-font-body); overflow-wrap: anywhere; }
-.social-profile-did, .social-profile-wallet { max-width: 100%; margin: 4px 0 0; color: var(--xj-muted); font-size: var(--xj-font-caption); overflow-wrap: anywhere; }
+.social-profile-handle { max-width: 100%; margin: 0; overflow: hidden; color: var(--xj-muted); font-size: var(--xj-font-body); text-overflow: ellipsis; white-space: nowrap; }
+.profile-more { margin: 12px 12px 0; }
+.profile-more > summary { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; list-style: none; color: var(--xj-text-soft); font-size: var(--xj-font-small); cursor: pointer; }
+.profile-more > summary::-webkit-details-marker { display: none; }
+.profile-more > summary svg { transition: transform .2s; }
+.profile-more[open] > summary svg { transform: rotate(180deg); }
+.profile-more-row { min-width: 0; padding: 4px 0 10px; border-top: 1px solid var(--xj-line); display: flex; align-items: center; gap: 10px; color: var(--xj-text-soft); font-size: var(--xj-font-small); }
+.profile-more-row > span { flex: none; }
+.profile-more-row code { flex: 1; min-width: 0; color: var(--xj-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--xj-font-caption); overflow-wrap: anywhere; }
+.social-profile-wallet { max-width: 100%; margin: 4px 0 0; color: var(--xj-muted); font-size: var(--xj-font-caption); overflow-wrap: anywhere; }
 .social-profile-description { max-width: 520px; margin: 12px 0 0; color: var(--xj-text-soft); font-size: var(--xj-font-body); line-height: 1.65; white-space: pre-wrap; }
 .follows-you { margin-top: 8px; padding: 3px 8px; border-radius: var(--xj-radius-pill); background: var(--xj-surface-tint); color: var(--xj-accent); font-size: var(--xj-font-caption); }
 .social-profile-actions { width: 100%; max-width: 420px; margin-top: 18px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -699,7 +707,7 @@ button.notification-row:focus-visible { outline: 2px solid var(--xj-accent); out
   .profile-identity { padding: 30px 22px; border: 0; border-radius: var(--xj-radius-md); background: var(--xj-surface); box-shadow: var(--xj-shadow-card); }
   .profile-identity h1 { font-size: 28px; }
   .grain-card { padding: 18px; }
-  .social-profile-card, .social-counts, .social-profile-tabs, .public-profile-list, .public-profile-state, .people-list { margin-inline: 0; }
+  .social-profile-card, .social-counts, .social-profile-tabs, .public-profile-list, .public-profile-state, .people-list, .profile-more { margin-inline: 0; }
   .notification-row { padding: 16px 10px; }
   .notification-body strong { font-size: var(--xj-font-body-strong); }
   .search-page, .compose-page, .post-page { width: 100%; }

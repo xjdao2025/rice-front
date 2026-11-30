@@ -25,6 +25,7 @@ import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as ThanksRouteImport } from './routes/thanks'
 import { Route as AllianceIndexRouteImport } from './routes/alliance.index'
 import { Route as AllianceDocumentsRouteImport } from './routes/alliance.documents'
+import { Route as AllianceExchangeRouteImport } from './routes/alliance.exchange'
 import { Route as AllianceGrainGrantsRouteImport } from './routes/alliance.grain-grants'
 import { Route as AllianceNodesRouteImport } from './routes/alliance.nodes'
 import { Route as DailyIndexRouteImport } from './routes/daily.index'
@@ -139,6 +140,11 @@ const AllianceIndexRoute = AllianceIndexRouteImport.update({
 const AllianceDocumentsRoute = AllianceDocumentsRouteImport.update({
   id: '/documents',
   path: '/documents',
+  getParentRoute: () => AllianceRoute,
+} as any)
+const AllianceExchangeRoute = AllianceExchangeRouteImport.update({
+  id: '/exchange',
+  path: '/exchange',
   getParentRoute: () => AllianceRoute,
 } as any)
 const AllianceGrainGrantsRoute = AllianceGrainGrantsRouteImport.update({
@@ -335,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof TasksRouteWithChildren
   '/thanks': typeof ThanksRoute
   '/alliance/documents': typeof AllianceDocumentsRoute
+  '/alliance/exchange': typeof AllianceExchangeRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
   '/daily/$date': typeof DailyDateRoute
@@ -385,6 +392,7 @@ export interface FileRoutesByTo {
   '/semi-callback': typeof SemiCallbackRoute
   '/thanks': typeof ThanksRoute
   '/alliance/documents': typeof AllianceDocumentsRoute
+  '/alliance/exchange': typeof AllianceExchangeRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
   '/daily/$date': typeof DailyDateRoute
@@ -437,6 +445,7 @@ export interface FileRoutesById {
   '/tasks': typeof TasksRouteWithChildren
   '/thanks': typeof ThanksRoute
   '/alliance/documents': typeof AllianceDocumentsRoute
+  '/alliance/exchange': typeof AllianceExchangeRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
   '/daily/$date': typeof DailyDateRoute
@@ -492,6 +501,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/thanks'
     | '/alliance/documents'
+    | '/alliance/exchange'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
     | '/daily/$date'
@@ -542,6 +552,7 @@ export interface FileRouteTypes {
     | '/semi-callback'
     | '/thanks'
     | '/alliance/documents'
+    | '/alliance/exchange'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
     | '/daily/$date'
@@ -593,6 +604,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/thanks'
     | '/alliance/documents'
+    | '/alliance/exchange'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
     | '/daily/$date'
@@ -771,6 +783,13 @@ declare module '@tanstack/react-router' {
       path: '/documents'
       fullPath: '/alliance/documents'
       preLoaderRoute: typeof AllianceDocumentsRouteImport
+      parentRoute: typeof AllianceRoute
+    }
+    '/alliance/exchange': {
+      id: '/alliance/exchange'
+      path: '/exchange'
+      fullPath: '/alliance/exchange'
+      preLoaderRoute: typeof AllianceExchangeRouteImport
       parentRoute: typeof AllianceRoute
     }
     '/alliance/grain-grants': {
@@ -1023,6 +1042,7 @@ declare module '@tanstack/react-router' {
 
 interface AllianceRouteChildren {
   AllianceDocumentsRoute: typeof AllianceDocumentsRoute
+  AllianceExchangeRoute: typeof AllianceExchangeRoute
   AllianceGrainGrantsRoute: typeof AllianceGrainGrantsRoute
   AllianceNodesRoute: typeof AllianceNodesRoute
   AllianceIndexRoute: typeof AllianceIndexRoute
@@ -1032,6 +1052,7 @@ interface AllianceRouteChildren {
 
 const AllianceRouteChildren: AllianceRouteChildren = {
   AllianceDocumentsRoute: AllianceDocumentsRoute,
+  AllianceExchangeRoute: AllianceExchangeRoute,
   AllianceGrainGrantsRoute: AllianceGrainGrantsRoute,
   AllianceNodesRoute: AllianceNodesRoute,
   AllianceIndexRoute: AllianceIndexRoute,

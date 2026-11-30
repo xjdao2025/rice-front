@@ -15,6 +15,7 @@ import { getNodes, type CommunityNode } from '../nodes/api'
 import { LoginLink } from '../session/LoginLink'
 import { readStoredSession, useStoredSession } from '../session/session'
 import { getAnnouncement, getAnnouncements, getFoundation, getGovernanceBody, getGrainGrants, getProposal, getProposals, voteOnProposal, type Announcement, type Foundation, type Proposal, type ProposalStatus, type VoteChoice } from './api'
+import { ExchangeEntry } from './ExchangePage'
 import { ProposalComments } from './ProposalComments'
 import { useGovernanceList } from './useGovernanceList'
 import { errorMessage } from '~/lib/util'
@@ -43,6 +44,8 @@ export function AlliancePanel({ proposalStatus, onProposalStatusChange }: { prop
         <div><span>金库规模</span><b>¥ {foundation.fund_scale.toLocaleString('zh-CN')}</b></div>
         <Link to="/alliance/grain-grants" aria-label="查看已发行稻米明细"><span>已发行稻米数</span><b>{totalGranted?.toLocaleString('zh-CN')}</b><small>查看发放记录 →</small></Link>
       </div>}
+      {/* 乡建市集入口卡：紧接金库统计，公告栏之前 */}
+      <ExchangeEntry />
     </section>
     <Announcements />
     <NodePreview />
