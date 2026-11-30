@@ -1,0 +1,14 @@
+/* 送稻米回执里的「倒米入账」（GrainBurst 渲染的类）：数额滚动、稻穗点头、记账双线、米粒浮层。 */
+.xj-burst { display: inline-grid; justify-items: stretch; }
+.xj-burst > .xj-grain-amount { transform-origin: left center; }
+.xj-burst__digits { display: inline-grid; }
+.xj-burst__digits > * { grid-area: 1 / 1; text-align: right; }
+.xj-burst__ghost { visibility: hidden; }
+.xj-burst__wheat { display: inline-flex; transform-origin: 0 100%; }
+/* 记账双线 */
+.xj-ledger-line { display: block; height: 4px; margin-top: 12px; border-top: 1px solid var(--xj-grain); border-bottom: 1px solid var(--xj-grain);
+  opacity: .55; transform-origin: left center; }
+/* 米粒浮层：挂 document.body，不挡操作 */
+.xj-burst-layer { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.xj-burst-grain { position: absolute; left: -6px; top: -9.5px; width: 12px; height: 19px; will-change: transform, opacity; }
+.xj-burst-grain svg { display: block; width: 100%; height: 100%; }

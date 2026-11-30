@@ -1,0 +1,98 @@
+/* 日报详情页：报头、账目、总览、各节点段落、引用条、底部操作。长图按钮与预览层在 poster.css。 */
+.xj-daily-masthead { padding-top: 4px; }
+.xj-daily-brand { display: flex; align-items: center; gap: 8px; font-size: var(--xj-font-small); font-weight: 650; color: var(--xj-accent); }
+.xj-daily-brand svg { width: 20px; height: 20px; }
+.xj-daily-rule { height: 3px; margin: 10px 0 14px; border-top: 2px solid var(--xj-text); border-bottom: 1px solid var(--xj-text); }
+.xj-daily-headrow { display: grid; }
+.xj-daily-dateline { display: flex; align-items: center; gap: 14px; }
+.xj-daily-day { font-size: var(--xj-font-hero); font-weight: 720; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; color: var(--xj-text); }
+.xj-daily-datemeta { flex: 1; display: grid; }
+.xj-daily-datemeta b { font-size: var(--xj-font-body); font-weight: 600; }
+.xj-daily-datemeta span { font-size: var(--xj-font-small); color: var(--xj-muted); }
+.xj-daily-navs { display: flex; gap: 8px; }
+.xj-daily-nav-icon { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--xj-surface); color: var(--xj-text); box-shadow: var(--xj-shadow-card); text-decoration: none; transition: transform var(--xj-dur-press) var(--xj-ease-out); }
+.xj-daily-nav-icon svg { width: 24px; height: 24px; }
+.xj-daily-nav-icon:active:not(:disabled) { transform: scale(.98); }
+.xj-daily-nav-icon:disabled { background: var(--xj-surface-soft); color: var(--xj-text-soft); box-shadow: none; cursor: not-allowed; }
+.xj-daily-ledger { margin-top: 14px; border-top: 1px solid var(--xj-line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.xj-daily-ledger > div { min-height: 72px; padding-top: 10px; display: grid; align-content: start; justify-items: center; gap: 2px; }
+.xj-daily-ledger > div + div { border-left: 1px solid var(--xj-line); }
+.xj-daily-ledger b { font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.xj-daily-ledger b small { font-size: var(--xj-font-small); font-weight: 400; color: var(--xj-muted); }
+.xj-daily-ledger span { font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.xj-daily-empty-text { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--xj-line); font-size: var(--xj-font-body); font-weight: 600; color: var(--xj-text-soft); }
+/* 这一天没有日报：米纸上居中，图标 40，标题 22/720 */
+.xj-daily-missing { padding: 48px 16px 24px; display: grid; justify-items: center; gap: 8px; text-align: center; }
+.xj-daily-missing > svg { width: 40px; height: 40px; margin-bottom: 4px; color: var(--xj-line-strong); }
+.xj-daily-missing__title { margin: 0; font-size: var(--xj-font-lead); font-weight: 720; color: var(--xj-text); }
+.xj-daily-missing .xj-btn { margin-top: 20px; }
+
+.xj-daily-overview { margin: 20px 0 12px; padding: var(--xj-card-pad); border-radius: var(--xj-radius-md); background: var(--xj-surface-tint); }
+.xj-daily-overview h2 { margin: 0 0 6px; font-size: var(--xj-font-small); font-weight: 650; color: var(--xj-accent); }
+.xj-daily-overview p, .xj-daily-overview li { margin: 0; font-size: var(--xj-font-body); line-height: 1.75; }
+.xj-daily-overview ul { margin: 0; padding: 0; list-style: none; }
+.xj-daily-overview li { position: relative; padding-left: 1em; }
+.xj-daily-overview li::before { content: ""; position: absolute; left: 2px; top: .8em; width: 5px; height: 5px; background: var(--xj-accent); }
+
+.xj-daily-segs { display: grid; gap: var(--xj-card-gap); }
+.xj-daily-seg { padding: var(--xj-card-pad); border-radius: var(--xj-radius-md); background: var(--xj-surface); box-shadow: var(--xj-shadow-card); }
+.xj-daily-seg-head { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--xj-line); display: flex; align-items: baseline; gap: 10px; }
+.xj-daily-seg-no { font-size: var(--xj-font-small); font-weight: 650; color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+.xj-daily-seg-name { flex: 1; margin: 0; font-size: var(--xj-font-lead); font-weight: 720; }
+.xj-daily-seg-head .xj-daily-seg-node { margin: -12px -8px -12px 0; font-size: var(--xj-font-small); }
+.xj-daily-seg-node svg { width: 16px; height: 16px; }
+.xj-daily-item + .xj-daily-item { margin-top: 16px; }
+.xj-daily-item-title { margin: 0 0 8px; font-size: var(--xj-font-body); font-weight: 600; line-height: 1.6; }
+.xj-daily-chat { margin-top: 16px; }
+.xj-daily-chat-head { display: flex; align-items: center; gap: 8px; font-size: var(--xj-font-small); font-weight: 650; color: var(--xj-text-soft); }
+.xj-daily-chat-head svg { width: 20px; height: 20px; }
+.xj-daily-chat blockquote { margin: 12px 0 0; padding-left: 12px; border-left: 2px solid var(--xj-line-strong); font-size: var(--xj-font-body); line-height: 1.65; }
+.xj-daily-foot { margin: 16px 0 0; font-size: var(--xj-font-small); color: var(--xj-muted); }
+
+.xj-daily-actions { margin-top: var(--xj-section-gap); display: grid; gap: var(--xj-card-gap); }
+.xj-daily-share { width: 100%; }
+.xj-daily-pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--xj-card-gap); }
+.xj-daily-pager .xj-btn { flex-direction: column; gap: 0; padding: 4px 12px; line-height: 1.3; text-decoration: none; }
+.xj-daily-pager b { font-size: var(--xj-font-small); font-weight: 650; }
+.xj-daily-pager span { font-size: var(--xj-font-caption); font-weight: 400; color: var(--xj-text-soft); }
+.xj-daily-pager .xj-btn:disabled span { color: inherit; }
+
+/* 引用条：活动 / 任务 / 谢谢卡 / 帖子四种底色；示例引用不可点，是 div 不是链接 */
+.xj-ref {
+  position: relative; min-height: 64px; padding: 12px 14px 12px 12px; border-radius: var(--xj-radius-sm);
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) 20px; gap: 0 10px; align-items: center;
+  color: var(--xj-text); text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--xj-dur-press) var(--xj-ease-out), box-shadow var(--xj-dur-press) var(--xj-ease-out);
+}
+.xj-ref > svg:first-child { align-self: start; margin-top: 2px; width: 20px; height: 20px; }
+.xj-ref-main { min-width: 0; display: grid; gap: 2px; }
+.xj-ref-line1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--xj-font-small); font-weight: 650; line-height: 1.4; }
+.xj-ref-line2 { font-size: var(--xj-font-small); line-height: 1.5; color: var(--xj-text-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.xj-ref-arrow { width: 20px; height: 20px; color: var(--xj-muted); transition: transform var(--xj-dur-press) var(--xj-ease-out); }
+.xj-ref:active { transform: scale(.98); box-shadow: inset 0 0 0 999px rgba(23,61,47,.06); }
+.xj-ref:active .xj-ref-arrow { transform: translateX(2px); }
+.xj-ref:focus-visible { outline: 3px solid var(--xj-accent); outline-offset: 2px; }
+.xj-ref--event { background: var(--xj-surface-tint); }
+.xj-ref--event > svg:first-child { color: var(--xj-accent); }
+.xj-ref--task { background: var(--xj-grain-bg); }
+.xj-ref--task > svg:first-child { color: var(--xj-grain); }
+.xj-ref--thanks { background: var(--xj-bg); padding-left: 16px; }
+.xj-ref--thanks::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: var(--xj-radius-sm) 0 0 var(--xj-radius-sm); background: var(--xj-accent); }
+.xj-ref--thanks > svg:first-child { color: var(--xj-accent); }
+.xj-ref--post { background: var(--xj-surface-soft); }
+.xj-ref--post > svg:first-child { color: var(--xj-text-soft); }
+.xj-ref.is-closed { opacity: .6; }
+.xj-ref.is-closed .xj-grain-amount { color: var(--xj-text-soft); text-decoration: line-through; }
+.xj-ref-state { font-size: var(--xj-font-small); font-weight: 400; color: var(--xj-text-soft); }
+div.xj-ref { cursor: default; }
+
+@media (min-width: 960px) {
+  .xj-daily-headrow { display: flex; align-items: center; gap: 24px; }
+  .xj-daily-headrow .xj-daily-dateline { display: contents; }
+  .xj-daily-headrow .xj-daily-datemeta { flex: none; }
+  .xj-daily-headrow .xj-daily-navs { order: 9; }
+  .xj-daily-headrow .xj-daily-ledger { flex: 1; margin-top: 0; border-top: 0; }
+  .xj-daily-headrow .xj-daily-ledger > div:first-child { border-left: 1px solid var(--xj-line); }
+  .xj-daily-actions { grid-template-columns: 280px 1fr; align-items: center; }
+  .xj-daily-pager { grid-template-columns: 180px 180px; justify-content: end; }
+}

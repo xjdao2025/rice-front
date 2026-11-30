@@ -22,10 +22,13 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SemiCallbackRouteImport } from './routes/semi-callback'
 import { Route as TasksRouteImport } from './routes/tasks'
+import { Route as ThanksRouteImport } from './routes/thanks'
 import { Route as AllianceIndexRouteImport } from './routes/alliance.index'
 import { Route as AllianceDocumentsRouteImport } from './routes/alliance.documents'
 import { Route as AllianceGrainGrantsRouteImport } from './routes/alliance.grain-grants'
 import { Route as AllianceNodesRouteImport } from './routes/alliance.nodes'
+import { Route as DailyIndexRouteImport } from './routes/daily.index'
+import { Route as DailyDateRouteImport } from './routes/daily.$date'
 import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as MeIndexRouteImport } from './routes/me.index'
 import { Route as MeEventsRouteImport } from './routes/me.events'
@@ -123,6 +126,11 @@ const TasksRoute = TasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ThanksRoute = ThanksRouteImport.update({
+  id: '/thanks',
+  path: '/thanks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AllianceIndexRoute = AllianceIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -142,6 +150,16 @@ const AllianceNodesRoute = AllianceNodesRouteImport.update({
   id: '/nodes',
   path: '/nodes',
   getParentRoute: () => AllianceRoute,
+} as any)
+const DailyIndexRoute = DailyIndexRouteImport.update({
+  id: '/daily/',
+  path: '/daily/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DailyDateRoute = DailyDateRouteImport.update({
+  id: '/daily/$date',
+  path: '/daily/$date',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const EventsEventIdRoute = EventsEventIdRouteImport.update({
   id: '/events_/$eventId',
@@ -315,9 +333,11 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/semi-callback': typeof SemiCallbackRoute
   '/tasks': typeof TasksRouteWithChildren
+  '/thanks': typeof ThanksRoute
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/daily/$date': typeof DailyDateRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
@@ -330,6 +350,7 @@ export interface FileRoutesByFullPath {
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
+  '/daily/': typeof DailyIndexRoute
   '/me/': typeof MeIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
@@ -362,9 +383,11 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/search': typeof SearchRoute
   '/semi-callback': typeof SemiCallbackRoute
+  '/thanks': typeof ThanksRoute
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/daily/$date': typeof DailyDateRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
@@ -375,6 +398,7 @@ export interface FileRoutesByTo {
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance': typeof AllianceIndexRoute
+  '/daily': typeof DailyIndexRoute
   '/me': typeof MeIndexRoute
   '/tasks': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
@@ -411,9 +435,11 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/semi-callback': typeof SemiCallbackRoute
   '/tasks': typeof TasksRouteWithChildren
+  '/thanks': typeof ThanksRoute
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/daily/$date': typeof DailyDateRoute
   '/events_/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
@@ -426,6 +452,7 @@ export interface FileRoutesById {
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
+  '/daily/': typeof DailyIndexRoute
   '/me/': typeof MeIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
@@ -463,9 +490,11 @@ export interface FileRouteTypes {
     | '/search'
     | '/semi-callback'
     | '/tasks'
+    | '/thanks'
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/daily/$date'
     | '/events/$eventId'
     | '/me/events'
     | '/me/grains'
@@ -478,6 +507,7 @@ export interface FileRouteTypes {
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance/'
+    | '/daily/'
     | '/me/'
     | '/tasks/'
     | '/alliance/announcements/$id'
@@ -510,9 +540,11 @@ export interface FileRouteTypes {
     | '/register'
     | '/search'
     | '/semi-callback'
+    | '/thanks'
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/daily/$date'
     | '/events/$eventId'
     | '/me/events'
     | '/me/grains'
@@ -523,6 +555,7 @@ export interface FileRouteTypes {
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance'
+    | '/daily'
     | '/me'
     | '/tasks'
     | '/alliance/announcements/$id'
@@ -558,9 +591,11 @@ export interface FileRouteTypes {
     | '/search'
     | '/semi-callback'
     | '/tasks'
+    | '/thanks'
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/daily/$date'
     | '/events_/$eventId'
     | '/me/events'
     | '/me/grains'
@@ -573,6 +608,7 @@ export interface FileRouteTypes {
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance/'
+    | '/daily/'
     | '/me/'
     | '/tasks/'
     | '/alliance/announcements/$id'
@@ -609,9 +645,12 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SemiCallbackRoute: typeof SemiCallbackRoute
   TasksRoute: typeof TasksRouteWithChildren
+  ThanksRoute: typeof ThanksRoute
+  DailyDateRoute: typeof DailyDateRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   NodesNodeIdRoute: typeof NodesNodeIdRoute
   ProfileActorRoute: typeof ProfileActorRouteWithChildren
+  DailyIndexRoute: typeof DailyIndexRoute
   NodesNodeIdEventsRoute: typeof NodesNodeIdEventsRoute
   NodesNodeIdFundRoute: typeof NodesNodeIdFundRoute
   NodesNodeIdGrainsRoute: typeof NodesNodeIdGrainsRoute
@@ -713,6 +752,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TasksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/thanks': {
+      id: '/thanks'
+      path: '/thanks'
+      fullPath: '/thanks'
+      preLoaderRoute: typeof ThanksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/alliance/': {
       id: '/alliance/'
       path: '/'
@@ -740,6 +786,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/alliance/nodes'
       preLoaderRoute: typeof AllianceNodesRouteImport
       parentRoute: typeof AllianceRoute
+    }
+    '/daily/': {
+      id: '/daily/'
+      path: '/daily'
+      fullPath: '/daily/'
+      preLoaderRoute: typeof DailyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daily/$date': {
+      id: '/daily/$date'
+      path: '/daily/$date'
+      fullPath: '/daily/$date'
+      preLoaderRoute: typeof DailyDateRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/events_/$eventId': {
       id: '/events_/$eventId'
@@ -1094,9 +1154,12 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SemiCallbackRoute: SemiCallbackRoute,
   TasksRoute: TasksRouteWithChildren,
+  ThanksRoute: ThanksRoute,
+  DailyDateRoute: DailyDateRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   NodesNodeIdRoute: NodesNodeIdRoute,
   ProfileActorRoute: ProfileActorRouteWithChildren,
+  DailyIndexRoute: DailyIndexRoute,
   NodesNodeIdEventsRoute: NodesNodeIdEventsRoute,
   NodesNodeIdFundRoute: NodesNodeIdFundRoute,
   NodesNodeIdGrainsRoute: NodesNodeIdGrainsRoute,

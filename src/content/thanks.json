@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "thanks-sample-1", "sample": true,
+      "group": "乡建互助群（示例）",
+      "from": "阿麦", "to": "小禾",
+      "helper_handle": "sample-amai",
+      "action": "借出微耕机，帮忙翻了半亩菜地",
+      "evidence": [
+        "小禾: 谁家的微耕机能借我一天？菜地该翻了，锄头实在挖不动",
+        "阿麦: 我家那台这几天空着，明早开三轮给你送过去",
+        "小禾: 翻完了！半亩地一上午就搞定，太感谢了"
+      ],
+      "impact": "省了两天人工",
+      "state": "pending", "sent": false
+    },
+    {
+      "id": "thanks-sample-2", "sample": true,
+      "group": "乡建互助群（示例）",
+      "from": "石头", "to": "屏南爱故乡合作社",
+      "helper_handle": null,
+      "action": "帮忙把二十箱红米从仓库搬上货车",
+      "evidence": [
+        "屏南爱故乡合作社: 物流车四点到，仓库还有二十箱红米没装，有人能来搭把手吗",
+        "石头: 我就在村口，十分钟到",
+        "屏南爱故乡合作社: 装完了，车准点走的，辛苦辛苦"
+      ],
+      "impact": null,
+      "state": "pending", "sent": false
+    },
+    {
+      "id": "thanks-sample-3", "sample": true,
+      "group": "乡建互助群（示例）",
+      "from": "小满", "to": "国仁乡建",
+      "helper_handle": "sample-xiaoman",
+      "action": "给市集的六款产品拍了一组照片",
+      "evidence": [
+        "国仁乡建: 周末市集的产品还没有像样的照片，有会拍照的朋友吗",
+        "小满: 我带相机过来，趁上午光线好一起拍了",
+        "国仁乡建: 照片收到了，比我们自己拍的好太多"
+      ],
+      "impact": "当天就把六款产品都挂上了店铺",
+      "state": "pending", "sent": false
+    },
+    {
+      "id": "thanks-sample-4", "sample": true,
+      "group": "洱海西岸节点群（示例）",
+      "from": "阿麦", "to": "石头",
+      "helper_handle": "sample-amai",
+      "action": "教会用表格记稻米收支",
+      "evidence": [
+        "石头: 这个月收了好几笔稻米，记在本子上越记越乱",
+        "阿麦: 我那有个记账表格，发你，按日期一行一笔就行",
+        "石头: 用上了，月底一下就对清楚了"
+      ],
+      "impact": null,
+      "state": "pending", "sent": false
+    },
+    {
+      "id": "thanks-sample-5", "sample": true,
+      "group": "洱海西岸节点群（示例）",
+      "from": "晋土耕耘", "to": "阿麦",
+      "helper_handle": "sample-jintugengyun",
+      "action": "分享辣椒育苗的温度和浇水经验",
+      "evidence": [
+        "阿麦: 今年的辣椒苗出得稀稀拉拉，是不是棚里太冷了",
+        "晋土耕耘: 夜里别低于十五度，浇水改到上午，盘土见干再浇",
+        "阿麦: 照着调了一周，新一盘出苗齐多了"
+      ],
+      "impact": "第二批苗出苗率上来了",
+      "state": "confirmed", "sent": false
+    },
+    {
+      "id": "thanks-sample-6", "sample": true,
+      "group": "洱海西岸节点群（示例）",
+      "from": "小禾", "to": "云丰耕乡",
+      "helper_handle": null,
+      "action": "进城顺路捎回两袋有机肥",
+      "evidence": [
+        "云丰耕乡: 谁这两天进城？农资店订了两袋有机肥，还没空去拿",
+        "小禾: 我明天下午去，回来给你放村口小卖部",
+        "云丰耕乡: 拿到了，谢谢小禾"
+      ],
+      "impact": null,
+      "state": "confirmed", "sent": false
+    },
+    {
+      "id": "thanks-sample-7", "sample": true,
+      "group": "乡建互助群（示例）",
+      "from": "国仁乡建", "to": "小满",
+      "helper_handle": "sample-guorenxiangjian",
+      "action": "借了一张折叠桌和两把椅子摆摊",
+      "evidence": [
+        "小满: 周六第一次去市集摆摊，桌椅还没着落",
+        "国仁乡建: 我们书吧有闲着的折叠桌，周五来搬"
+      ],
+      "impact": null,
+      "state": "confirmed", "sent": false
+    }
+  ]
+}
