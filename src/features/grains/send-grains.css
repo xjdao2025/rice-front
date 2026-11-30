@@ -1,0 +1,18 @@
+/* 送稻米页：快捷金额、收件人卡片、回执里可复制的感谢文案 */
+.grain-amount-field { display: grid; gap: 10px; min-width: 0; }
+/* 四个快捷金额等分一行，390 宽也不溢出 */
+.grain-quick-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--xj-form-inline-gap); }
+.grain-quick-amount { min-width: 0; min-height: 44px; padding: 0 6px; border: 1px solid var(--xj-line-strong); border-radius: 999px; background: var(--xj-surface); color: var(--xj-text); font-size: var(--xj-font-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+.grain-quick-amount:hover:not(:disabled) { border-color: var(--xj-accent); }
+.grain-quick-amount[aria-pressed="true"] { border-color: var(--xj-accent); background: var(--xj-accent); color: #fff; }
+.grain-quick-amount:disabled { background: var(--xj-surface-soft); color: var(--xj-text-soft); }
+
+.grain-recipient-card { min-width: 0; padding: 12px 8px 12px 14px; border-radius: 12px; display: flex; align-items: center; gap: 12px; background: var(--xj-surface-tint); }
+.grain-recipient-card--looking { padding: 14px 16px; color: var(--xj-text-soft); font-size: var(--xj-font-small); }
+.grain-recipient-card-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.grain-recipient-card-label { color: var(--xj-text-soft); font-size: var(--xj-font-caption); }
+.grain-recipient-card-body strong { font-size: var(--xj-font-body); line-height: 1.3; }
+.grain-recipient-card-handle { overflow: hidden; color: var(--xj-muted); font-size: var(--xj-font-small); text-overflow: ellipsis; white-space: nowrap; }
+.grain-recipient-card > button { flex: none; }
+
+.grain-thanks-copy { margin: 0; padding: 12px; border: 1px solid var(--xj-line); border-radius: 12px; background: var(--xj-surface); color: var(--xj-text); font-size: var(--xj-font-small); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
