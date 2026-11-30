@@ -156,6 +156,11 @@ export function useThanksStore(initialCards?: ThanksCard[]) {
   return useSyncExternalStore(thanksStore.subscribe, thanksStore.getSnapshot, thanksStore.getSnapshot)
 }
 
+/** 首页「今日乡建」的谢谢卡数：合并后的条数，含示例。 */
+export function useThanksCount(): number {
+  return useThanksStore().cards.length
+}
+
 /** 列表按日期 · 群名分组；本地新建的卡没有群名，归到「今天」。 */
 export function groupThanks(cards: ThanksView[]): { key: string; label: string; group: string; cards: ThanksView[] }[] {
   const groups: { key: string; label: string; group: string; cards: ThanksView[] }[] = []
