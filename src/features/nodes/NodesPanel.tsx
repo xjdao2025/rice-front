@@ -9,6 +9,7 @@ import { formatTimestamp } from '~/lib/format'
 import { LoginLink } from '../session/LoginLink'
 import { useStoredSession } from '../session/session'
 import { applyToNode, getNode, getNodes, reviewNodeApplication, updateNodeMemberRole, type CommunityNode, type NodeMine } from './api'
+import { NodeContactCard, NodeIntroCard } from './NodeContact'
 import { errorMessage } from '~/lib/util'
 
 export function NodeListRow({ node }: { node: CommunityNode }) {
@@ -88,10 +89,12 @@ export function NodeDetail({ nodeId }: { nodeId: string }) {
   const { grain_balance: balance = 0, grain_frozen_balance: frozen = 0 } = node ?? {}
   return <div className="page business-panel">{error && <p className="inline-error" role="alert">{error}</p>}{!node && !error && <LoadingState label="正在加载节点…" />}{node && <>
     <div className="node-detail-heading"><Avatar name={node.name} src={node.logo?.url} size="large" /><h1>{node.name}</h1></div>
-    {node.description && <p className="business-description">{node.description}</p>}
+    {/* 联系方式提到前面（电话可拨、微信可复制），介绍放到稻米之后并折叠 */}
+    <NodeContactCard description={node.description} />
     <section className="business-section"><h2>节点稻米</h2><div className="grain-metrics"><div><b>{(balance + frozen).toLocaleString('zh-CN')}</b><span>稻米总量</span></div><div><b>{balance.toLocaleString('zh-CN')}</b><span>可用稻米</span></div><div><b>{frozen.toLocaleString('zh-CN')}</b><span>冻结稻米</span></div></div>
       {node.role === 'admin' && <Button label="稻米记录" variant="secondary" onClick={() => void navigate({ to: '/nodes/$nodeId/grains', params: { nodeId } })} />}
     </section>
+    <NodeIntroCard description={node.description} />
     {node.role ? <p className="task-neutral-note">我的身份：{node.role === 'admin' ? '管理员' : '正式成员'}</p> : node.my_application?.status === 'pending' ? <p className="task-neutral-note">加入申请已提交，等待管理员审批。</p> : node.my_application?.status === 'rejected' ? <p className="task-neutral-note">加入申请未通过。{node.my_application.review_reason}</p> : null}
     <section className="business-section"><h2>节点成员</h2><div className="people-list node-member-list">{node.members?.map(({ user, role }) => <div className="person-row" key={user.id}>
       <Link to="/profile/$actor" params={{ actor: user.did }} className="user-identity-link">

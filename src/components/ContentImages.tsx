@@ -1,7 +1,7 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { IconButton } from '@astryxdesign/core/IconButton'
-import { ChevronLeft, ChevronRight, ImagePlus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ImagePlus, Wheat, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { IMAGE_ACCEPT, MAX_IMAGE_BYTES, MAX_IMAGE_COUNT, imageSizeLabel, validateImageFiles } from '~/lib/images'
@@ -9,14 +9,18 @@ import '~/styles/images.css'
 
 type PreviewImage = { src: string; alt: string; fullsize?: string }
 
+/** 列表里的缩略图：加载前透出容器里的稻穗占位，失败就留着占位（12 §4.1）；大图查看器（canRetry）保留失败提示和重试。 */
 function ContentImage({ src, alt, loading, canRetry = false }: PreviewImage & { loading?: 'lazy'; canRetry?: boolean }) {
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  if (failed) return <span className="content-image-failure" role="status">
+  if (failed && canRetry) return <span className="content-image-failure" role="status">
     <span>图片暂时无法加载</span>
     {canRetry && <Button label="重试" variant="secondary" onClick={() => { setFailed(false); setAttempt(attempt + 1) }} />}
   </span>
-  return <img key={attempt} src={src} alt={alt} loading={loading} onError={() => setFailed(true)} />
+  return <>
+    {!canRetry && <Wheat className="xj-wheat" strokeWidth={1.75} aria-hidden="true" />}
+    {!failed && <img key={attempt} src={src} alt={alt} loading={loading} onError={() => setFailed(true)} />}
+  </>
 }
 
 export function ImageGroup({ images, className = '' }: { images: PreviewImage[]; className?: string }) {
@@ -25,7 +29,7 @@ export function ImageGroup({ images, className = '' }: { images: PreviewImage[];
   if (!images.length) return null
   return <>
     <Grid columns={images.length === 4 ? 2 : Math.min(images.length, 3)} className={`content-image-group ${className}`} aria-label="图片">
-      {images.map((image, index) => <button type="button" className="content-image-thumbnail" key={`${image.src}:${index}`} aria-label={`查看第 ${index + 1} 张图片${image.alt ? `：${image.alt}` : ''}`} onClick={(event) => { opener.current = event.currentTarget; setSelected(index) }}><ContentImage {...image} loading="lazy" /></button>)}
+      {images.map((image, index) => <button type="button" className="content-image-thumbnail xj-image-placeholder" key={`${image.src}:${index}`} aria-label={`查看第 ${index + 1} 张图片${image.alt ? `：${image.alt}` : ''}`} onClick={(event) => { opener.current = event.currentTarget; setSelected(index) }}><ContentImage {...image} loading="lazy" /></button>)}
     </Grid>
     {selected !== null && <ImageViewer images={images} initialIndex={selected} opener={opener.current} onClose={() => setSelected(null)} />}
   </>
