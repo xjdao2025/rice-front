@@ -22,6 +22,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SemiCallbackRouteImport } from './routes/semi-callback'
 import { Route as TasksRouteImport } from './routes/tasks'
+import { Route as ThanksRouteImport } from './routes/thanks'
 import { Route as AllianceIndexRouteImport } from './routes/alliance.index'
 import { Route as AllianceDocumentsRouteImport } from './routes/alliance.documents'
 import { Route as AllianceGrainGrantsRouteImport } from './routes/alliance.grain-grants'
@@ -121,6 +122,11 @@ const SemiCallbackRoute = SemiCallbackRouteImport.update({
 const TasksRoute = TasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThanksRoute = ThanksRouteImport.update({
+  id: '/thanks',
+  path: '/thanks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AllianceIndexRoute = AllianceIndexRouteImport.update({
@@ -315,6 +321,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/semi-callback': typeof SemiCallbackRoute
   '/tasks': typeof TasksRouteWithChildren
+  '/thanks': typeof ThanksRoute
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
@@ -362,6 +369,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/search': typeof SearchRoute
   '/semi-callback': typeof SemiCallbackRoute
+  '/thanks': typeof ThanksRoute
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
@@ -411,6 +419,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/semi-callback': typeof SemiCallbackRoute
   '/tasks': typeof TasksRouteWithChildren
+  '/thanks': typeof ThanksRoute
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
@@ -463,6 +472,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/semi-callback'
     | '/tasks'
+    | '/thanks'
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
@@ -510,6 +520,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/search'
     | '/semi-callback'
+    | '/thanks'
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
@@ -558,6 +569,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/semi-callback'
     | '/tasks'
+    | '/thanks'
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
@@ -609,6 +621,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SemiCallbackRoute: typeof SemiCallbackRoute
   TasksRoute: typeof TasksRouteWithChildren
+  ThanksRoute: typeof ThanksRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   NodesNodeIdRoute: typeof NodesNodeIdRoute
   ProfileActorRoute: typeof ProfileActorRouteWithChildren
@@ -711,6 +724,13 @@ declare module '@tanstack/react-router' {
       path: '/tasks'
       fullPath: '/tasks'
       preLoaderRoute: typeof TasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/thanks': {
+      id: '/thanks'
+      path: '/thanks'
+      fullPath: '/thanks'
+      preLoaderRoute: typeof ThanksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/alliance/': {
@@ -1094,6 +1114,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SemiCallbackRoute: SemiCallbackRoute,
   TasksRoute: TasksRouteWithChildren,
+  ThanksRoute: ThanksRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   NodesNodeIdRoute: NodesNodeIdRoute,
   ProfileActorRoute: ProfileActorRouteWithChildren,
