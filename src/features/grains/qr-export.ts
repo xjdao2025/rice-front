@@ -54,7 +54,7 @@ export function loadImage(src: string, crossOrigin: boolean, timeoutMs = 3000): 
 }
 
 // 头像加载失败或超时都直接返回 null，由调用方降级画昵称首字，不向上报错。
-async function loadAvatar(url: string) {
+export async function loadAvatar(url: string) {
   try { return await loadImage(corsImageUrl(url), true) } catch { return null }
 }
 

@@ -5,6 +5,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { useToast } from '~/components/Toast'
 import { COPY_FAILED } from '~/components/CopyButton'
 
+import { ExclusiveBadge } from '../badges/ExclusiveBadge'
+import { ExclusiveBadgeSheet } from '../badges/ExclusiveBadgeSheet'
 import { loadHelp } from '../tasks/help'
 import type { ThanksCard as ThanksCardData } from './data'
 import { buildSummary, groupThanks, thanksStore, useThanksStore, type ThanksView } from './store'
@@ -40,6 +42,7 @@ export function ThanksPage({ cards: initialCards, tab = 'pending', newHelp, sent
   const [sheet, setSheet] = useState<Sheet>(() => (newHelp ? { type: 'new', prefill: prefillFromHelp(newHelp) } : null))
   const { toast, toastNode } = useToast()
   const [live, setLive] = useState('')
+  const [badgesOpen, setBadgesOpen] = useState(false)
 
   const counts = useMemo(() => ({
     pending: cards.filter((card) => card.state === 'pending').length,
@@ -122,6 +125,11 @@ export function ThanksPage({ cards: initialCards, tab = 'pending', newHelp, sent
       </div>
     </header>
 
+    <div className="xj-thanks-badges">
+      <ExclusiveBadge size={40} />
+      <button type="button" className="xj-btn xj-btn--text" onClick={() => setBadgesOpen(true)}>看看我的徽章 ›</button>
+    </div>
+
     {empty ? (tab === 'pending' && counts.all ? (
       <div className="xj-empty xj-rise-in" role="status">
         <span className="xj-empty__icon"><Stamp strokeWidth={1.75} aria-hidden="true" /></span>
@@ -172,5 +180,6 @@ export function ThanksPage({ cards: initialCards, tab = 'pending', newHelp, sent
     {toastNode}
     {sheet?.type === 'new' ? <NewThanksSheet prefill={sheet.prefill} onClose={closeSheet} onSaved={saveNew} /> : null}
     {sheet?.type === 'who' ? <WhoSheet card={sheet.card} onClose={() => setSheet(null)} /> : null}
+    {badgesOpen ? <ExclusiveBadgeSheet onClose={() => setBadgesOpen(false)} /> : null}
   </div>
 }

@@ -7,9 +7,10 @@ const mock = vi.hoisted(() => ({
   recipient: vi.fn(), send: vi.fn(), session: null as RiceSession | null,
   stored: null as RiceSession | null, values: [] as unknown[], index: 0,
   parent: [] as unknown[], child: [] as unknown[], key: '', scanning: false, nodeId: undefined as string | undefined,
-  navigate: vi.fn(), to: undefined as string | undefined,
+  navigate: vi.fn(), to: undefined as string | undefined, badges: vi.fn(),
 }))
 vi.mock('./api', () => ({ findTransferRecipients: mock.recipient, sendPersonalGrains: mock.send }))
+vi.mock('../profile/api', () => ({ getUserBadges: mock.badges }))
 vi.mock('../session/session', () => ({ useStoredSession: () => ({ session: mock.session }), readStoredSession: () => mock.stored }))
 vi.mock('@tanstack/react-router', async (original) => ({
   ...await original<typeof import('@tanstack/react-router')>(), Link: () => null,
@@ -41,6 +42,9 @@ vi.mock('react', async (original) => ({
 import { grainReceiveLink, PersonalGrainActions, ReceiveGrainPage, SendGrainPage } from './PersonalGrainActions'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Route } from '~/routes/profile.$actor.index'
+import { GrainBurst } from '~/components/GrainBurst'
+import { BADGE_CATALOG, DEFAULT_BADGE_ID, getBadge } from '~/features/badges/catalog'
+import { appendMemo, MEMO_PRESETS } from './PersonalGrainActions'
 
 const session = {
   token: 'rice-alice', user: { id: 'alice-id', handle: 'alice.example' },
@@ -76,6 +80,18 @@ const action = (label: string) => field(label)!.clickAction as () => Promise<voi
 const confirmation = () => render().find((node) => node.props.title === '确认送稻米')
 const recipientCard = () => render().find((node) => node.props.className === 'grain-recipient-card')
 const recipientHandle = () => { const card = recipientCard(); if (!card) return undefined; const handle = elements(card.props.children as ReactNode).find((node) => node.props.className === 'grain-recipient-card-handle')?.props.children; return Array.isArray(handle) ? handle.join('') : handle }
+const statusText = () => (render().find((node) => node.props.role === 'status')?.props.children as unknown[] | undefined)?.filter((child) => typeof child === 'string')
+const burst = () => render().find((node) => node.type === GrainBurst)
+const componentName = (node: ReactElement) => typeof node.type === 'function' ? (node.type as { name?: string }).name : undefined
+// 徽章选择器和回执徽章是组件内部渲染的，手动跑一遍拿到它们的元素
+function componentView(name: string) {
+  const node = render().find((item) => componentName(item) === name)
+  return node ? elements((node.type as (props: Record<string, unknown>) => ReactNode)(node.props)) : []
+}
+const badgePicks = () => componentView('BadgePicker').filter((node) => node.type === 'button' && node.props.role === 'radio')
+const officialPicks = () => componentView('BadgePicker').filter((node) => node.props.className === 'xj-badge-pick xj-badge-pick--official')
+const pickOfficial = (index: number) => (officialPicks()[index].props.onClick as () => void)()
+const official = (n: number) => ({ id: `official-${n}`, name: `勋章${n}`, imageUrl: `/badges/official-${n}.jpg`, awardedAt: '2026-06-01T00:00:00Z' })
 const quickChips = () => render().filter((node) => node.props.className === 'grain-quick-amount')
 async function confirmRecipient(identifier = '@bob.example') {
   change('送给谁', identifier); change('送多少稻米', '12'); change('留言', '谢谢')
@@ -85,13 +101,14 @@ async function confirmRecipient(identifier = '@bob.example') {
 beforeEach(() => {
   mock.session = session; mock.stored = session
   mock.recipient.mockResolvedValue(found)
+  mock.badges.mockResolvedValue([])
   mock.nodeId = undefined
   mock.navigate.mockImplementation(async ({ to }: { to: string }) => { mock.scanning = to.endsWith('/scan') })
   vi.stubGlobal('window', Object.assign(new EventTarget(), { location: { origin: 'https://community.example' }, setTimeout: (fn: () => void) => { fn(); return 1 }, clearTimeout: () => undefined }))
 })
 afterEach(() => {
   cleanup(); mock.values = []; mock.parent = []; mock.child = []; mock.key = ''
-  mock.scanning = false; mock.navigate.mockReset(); mock.recipient.mockReset(); mock.send.mockReset(); vi.unstubAllGlobals()
+  mock.scanning = false; mock.navigate.mockReset(); mock.recipient.mockReset(); mock.send.mockReset(); mock.badges.mockReset(); vi.unstubAllGlobals()
   mock.to = undefined
 })
 
@@ -122,7 +139,8 @@ it.each(['@bob.example', '13800138000'])('checks %s after input and writes the r
   expect(field('返回修改')?.isDisabled).toBe(true)
   finish(receipt); await pending
   expect(confirmation()).toBeUndefined()
-  expect(render().find((node) => node.props.role === 'status')?.props.children).toEqual(['已送给 @', 'bob.example', ' ', 12, ' 稻米'])
+  expect(statusText()).toEqual(['已送给 @', 'bob.example'])
+  expect(burst()?.props.amount).toBe(12)
 })
 
 it.each(['返回修改', '关闭或 Escape'])('returns from confirmation through %s with the form editable and values retained', async (close) => {
@@ -378,7 +396,11 @@ it('节点发放的回执没有复制给 TA', async () => {
   await confirmRecipient()
   mock.send.mockResolvedValueOnce(receipt)
   await action('确认送出')()
-  expect(render().find((node) => node.props.role === 'status')?.props.children).toEqual(['已发放给 @', 'bob.example', ' ', 12, ' 稻米'])
+  expect(statusText()).toEqual(['已发放给 @', 'bob.example'])
+  expect(burst()?.props.amount).toBe(12)
+  // 节点发放不附徽章，也没有记录图
+  expect(componentView('ReceiptBadges')).toEqual([])
+  expect(render().some((node) => componentName(node) === 'ReceiptPosterButton')).toBe(false)
   expect(field('复制给 TA')).toBeUndefined()
   expect(render().some((node) => node.props.className === 'grain-thanks-copy')).toBe(false)
   expect(render().some((node) => node.props.children === '这句话会显示在对方主页。')).toBe(false)
@@ -422,4 +444,53 @@ it('个人稻米账户上还是送稻米和接收稻米', () => {
   expect(html).toContain('/me/grains/send')
   expect(html).toContain('/me/grains/receive')
   expect(html).not.toContain('发放稻米')
+})
+
+// ---------- 信任留言、附上徽章、记录图 ----------
+
+it('信任留言胶囊：留言空时直接填，已有内容时接在末尾', () => {
+  expect(appendMemo('', '谢谢你帮了我')).toBe('谢谢你帮了我')
+  expect(appendMemo('   ', '谢谢你帮了我')).toBe('谢谢你帮了我')
+  expect(appendMemo('摊位辛苦啦  ', '谢谢你帮了我')).toBe('摊位辛苦啦 谢谢你帮了我')
+  const chips = render().filter((node) => node.props.className === 'xj-chip xj-chip--topic')
+  expect(chips.map((node) => node.props.children)).toEqual(MEMO_PRESETS)
+  ;(chips[0].props.onClick as () => void)()
+  expect(field('留言')?.value).toBe(MEMO_PRESETS[0])
+})
+
+it('附上徽章：默认选中黑猫八爪鱼，没获得官方勋章时随行勋章那一行不显示', () => {
+  expect(BADGE_CATALOG[0].id).toBe(DEFAULT_BADGE_ID)
+  expect(badgePicks()).toHaveLength(BADGE_CATALOG.length)
+  const selected = badgePicks().filter((node) => node.props['aria-checked'] === true)
+  expect(selected.map((node) => node.props['aria-label'])).toEqual([getBadge(DEFAULT_BADGE_ID).name])
+  expect(componentView('BadgePicker').some((node) => node.props.className === 'xj-badge-picker__official')).toBe(false)
+})
+
+it('官方勋章默认附前 3 枚、最多 3 枚，回执只显示勾选的，记录图带上选中的徽章', async () => {
+  mock.badges.mockResolvedValue([1, 2, 3, 4].map(official))
+  render()
+  await vi.waitFor(() => expect(officialPicks()).toHaveLength(4))
+  expect(mock.badges).toHaveBeenCalledWith({ data: { identifier: 'alice.example' } })
+  expect(officialPicks().map((node) => node.props['aria-pressed'])).toEqual([true, true, true, false])
+  expect(officialPicks()[3].props.disabled).toBe(true)
+  pickOfficial(0)
+  expect(officialPicks()[3].props.disabled).toBe(false)
+  pickOfficial(3)
+  expect(officialPicks().map((node) => node.props['aria-pressed'])).toEqual([false, true, true, true])
+
+  await confirmRecipient()
+  mock.send.mockResolvedValueOnce({ ...receipt, inserted_at: '2026-11-28T06:32:00Z' })
+  await action('确认送出')()
+  const badges = componentView('ReceiptBadges')
+  expect(badges.find((node) => node.props.badgeId)?.props.badgeId).toBe(DEFAULT_BADGE_ID)
+  expect(badges.filter((node) => node.props.className === 'badge-dot').map((node) => node.props['aria-label'])).toEqual(['勋章2', '勋章3', '勋章4'])
+  const poster = render().find((node) => componentName(node) === 'ReceiptPosterButton')
+  expect(poster?.props.data).toMatchObject({ recipientHandle: 'bob.example', amount: 12, memo: '谢谢', badgeId: DEFAULT_BADGE_ID, time: '2026-11-28T06:32:00Z' })
+  expect(render().some((node) => node.props.className === 'xj-receipt__meta xj-rise-in')).toBe(true)
+})
+
+it('节点发放不拉官方勋章、不显示附上徽章', () => {
+  mock.nodeId = '3mtluow7pbfr5'
+  expect(componentView('BadgePicker')).toEqual([])
+  expect(mock.badges).not.toHaveBeenCalled()
 })

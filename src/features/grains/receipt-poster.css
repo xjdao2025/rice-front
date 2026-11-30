@@ -1,0 +1,116 @@
+/* 送稻米：回执卡、「保存图片」、信任留言胶囊、回执徽章行、附上徽章。
+   公共按钮 / 胶囊仍用 app.css 的 xj-btn / xj-chip，勋章小圆点用勋章墙的 badge-dot。
+   预览层的 .xj-poster-* 在 daily/poster.css 里也有一份（日报专用），这里复制一份，
+   这样 /me/grains/send 不加载日报模块时也有样式。两处声明相同，不会互相覆盖。 */
+
+/* ---------- 回执卡：「已送给」+ 徽章 + 倒米数额 + 小字 ---------- */
+.xj-receipt { display: block; padding: 24px 20px 20px; border-radius: var(--xj-radius-md); background: var(--xj-grain-bg); }
+.xj-receipt__to { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: var(--xj-font-body); font-weight: 600; }
+.xj-receipt__to img, .xj-receipt__to .avatar { width: 32px; height: 32px; border-radius: 50%; }
+.xj-receipt__meta { margin: 10px 0 0; font-size: var(--xj-font-small); color: var(--xj-muted); }
+.xj-receipt__meta.xj-rise-in { animation-delay: 800ms; }
+
+/* ---------- 信任留言胶囊：留言框上方一排，可换行 ---------- */
+.grain-memo-field { display: grid; gap: 10px; min-width: 0; }
+.xj-memo-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.xj-memo-presets .xj-chip { padding: 0 14px; font-size: var(--xj-font-small); }
+
+/* ---------- 回执徽章行：「随稻米附上」+ 专属徽章 + 已获得的前 3 枚 ---------- */
+.xj-receipt-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px; }
+.xj-receipt-badges__label { font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-receipt-badges__list { display: flex; align-items: center; gap: 4px; }
+.xj-receipt-badges .badge-dot { cursor: default; }
+
+/* ---------- 「复制给 TA」/「保存图片」并排 ---------- */
+/* 手机窄屏两个按钮的字都放不下，先上下排；≥480 并排（复制给 TA 在左，保存图片在右） */
+.xj-receipt-share-actions { display: grid; gap: 12px; }
+.xj-receipt-share-actions > * { min-width: 0; }
+@media (min-width: 480px) {
+  .xj-receipt-share-actions { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}
+
+/* ---------- 保存图片按钮与预览层（同日报 PosterButton 的交互样式） ---------- */
+.xj-receipt-poster { position: relative; }
+.xj-receipt-poster:disabled { cursor: progress; }
+.xj-receipt-poster .xj-poster-spin { animation: xj-poster-spin 800ms linear infinite; }
+@keyframes xj-poster-spin { to { transform: rotate(360deg); } }
+
+.xj-poster-thumb {
+  position: absolute; left: 50%; bottom: calc(100% + 8px);
+  width: 64px; max-height: 120px; object-fit: cover; object-position: top;
+  border-radius: 8px; box-shadow: var(--xj-shadow-float); pointer-events: none;
+  translate: -50% 0; animation: xj-poster-pop 600ms both;
+}
+@keyframes xj-poster-pop {
+  0%   { opacity: 0; transform: translateY(12px) scale(.6); animation-timing-function: var(--xj-ease-spring); }
+  40%  { opacity: 1; transform: translateY(-20px) scale(1); }
+  73%  { opacity: 1; transform: translateY(-20px) scale(1); animation-timing-function: var(--xj-ease-out); }
+  100% { opacity: 0; transform: translateY(-24px) scale(1); }
+}
+
+.xj-poster-frame { max-height: min(56vh, 520px); overflow-y: auto; padding: 12px; border-radius: var(--xj-radius-sm); background: var(--xj-surface-soft); }
+.xj-poster-frame img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: var(--xj-shadow-card); -webkit-touch-callout: default; }
+.xj-poster-hint { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-poster-hint svg { width: 18px; height: 18px; flex: none; color: var(--xj-accent); }
+.xj-poster-hint b { color: var(--xj-text); }
+.xj-poster-close { min-height: var(--xj-tap); justify-self: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xj-receipt-poster .xj-poster-spin { animation: none; }
+  .xj-poster-thumb { display: none; }
+}
+
+/* ---------- 送稻米页「附上徽章」 ---------- */
+/* 浅底细描边的小卡片，里面两行：专属徽章单选、随行官方勋章多选；一行放不下就横滚。 */
+.xj-badge-picker {
+  display: grid; gap: 2px; padding: 14px 14px 12px;
+  border: 1px solid var(--xj-line); border-radius: var(--xj-radius-md);
+  background: var(--xj-surface-tint);
+}
+.xj-badge-picker > .xj-field-label { margin-bottom: 2px; }
+.xj-badge-picker__hint { margin-left: 8px; font-size: var(--xj-font-caption); font-weight: 400; color: var(--xj-muted); }
+.xj-badge-picker__official { margin-top: 8px; }
+/* 负边距把滚动条推到卡片边缘，滑起来整排贴边不裁圆角 */
+.xj-badge-picker__scroll {
+  margin-inline: -14px; padding: 6px 14px;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.xj-badge-picker__scroll::-webkit-scrollbar { display: none; }
+.xj-badge-picker__row { display: flex; align-items: flex-start; gap: 8px; width: max-content; }
+
+/* 圆形徽章按钮：固定 60，flex 0 0 auto 保证横滚时不挤压变形 */
+.xj-badge-pick {
+  flex: 0 0 auto; width: 70px; padding: 0;
+  display: grid; justify-items: center; gap: 6px;
+  border: 0; background: none; color: var(--xj-text); font: inherit; cursor: pointer;
+}
+.xj-badge-pick:disabled { cursor: default; opacity: .5; }
+.xj-badge-pick__face {
+  box-sizing: border-box; width: 60px; height: 60px; padding: 3px;
+  border-radius: 50%; border: 2px solid transparent;
+  display: grid; place-items: center; background: var(--xj-surface);
+  box-shadow: var(--xj-shadow-card);
+  transition: transform var(--xj-dur-micro) var(--xj-ease-spring), border-color var(--xj-dur-micro) var(--xj-ease-in-out), box-shadow var(--xj-dur-micro) var(--xj-ease-in-out);
+}
+.xj-badge-pick__face > img { width: 100%; height: 100%; display: block; border-radius: 50%; background: var(--xj-surface-soft); object-fit: cover; }
+.xj-badge-pick__name {
+  max-width: 100%; font-size: var(--xj-font-caption); line-height: 1.2;
+  text-align: center; color: var(--xj-text-soft); overflow-wrap: anywhere;
+}
+/* 选中态：稻米金描边 + 向外一圈浅金 + 稍微放大 */
+.xj-badge-pick[data-selected] .xj-badge-pick__face {
+  border-color: var(--xj-grain); transform: scale(1.08);
+  box-shadow: 0 0 0 4px var(--xj-grain-bg), var(--xj-shadow-card);
+}
+.xj-badge-pick[data-selected] .xj-badge-pick__name { color: var(--xj-grain-deep); font-weight: 700; }
+
+/* 官方勋章一排：只看图，不加名字（名字在 aria-label / title 里） */
+.xj-badge-picker__official .xj-badge-picker__row { gap: 10px; }
+.xj-badge-pick--official { width: 52px; }
+.xj-badge-pick--official .xj-badge-pick__face { width: 48px; height: 48px; font-size: var(--xj-font-small); font-weight: 720; color: var(--xj-accent); }
+.xj-badge-pick--official .xj-badge-pick__face > img { background: var(--xj-surface-tint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .xj-badge-pick__face { transition: none; }
+}
