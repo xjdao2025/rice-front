@@ -10,6 +10,8 @@ import { LoadingState } from '~/components/LoadingState'
 import type { SocialProfile } from '~/lib/models'
 
 import { useStoredSession } from '../session/session'
+import { getUserBadges } from '../profile/api'
+import { BadgeWall, type Badge } from '../profile/BadgeWall'
 import { getSocialProfile, toggleFollow } from './api'
 import { PublicProfileContent } from './PublicProfileContent'
 import { PersonalGrainActions } from '../grains/PersonalGrainActions'
@@ -30,6 +32,9 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
   const [error, setError] = useState('')
   const [followError, setFollowError] = useState('')
   const [isFollowing, setFollowing] = useState(false)
+  const [badges, setBadges] = useState<Badge[] | null>(null)
+  const [badgesError, setBadgesError] = useState('')
+  const [badgesRevision, setBadgesRevision] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -43,6 +48,19 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
       })
     return () => { active = false }
   }, [actor, session?.pds.access_jwt])
+
+  // 勋章是全公开的，别人的主页也照常拉。
+  const badgeOwner = profile?.handle || profile?.did || ''
+  useEffect(() => {
+    if (!badgeOwner) return
+    let active = true
+    setBadges(null)
+    setBadgesError('')
+    void getUserBadges({ data: { identifier: badgeOwner } })
+      .then((list) => { if (active) setBadges(list) })
+      .catch((reason) => { if (active) setBadgesError(errorMessage(reason, '勋章暂时无法显示')) })
+    return () => { active = false }
+  }, [badgeOwner, badgesRevision])
 
   useEffect(() => {
     if (initialSend && profile) void navigate({ to: '/me/grains/send', search: { to: profile.did }, replace: true })
@@ -131,6 +149,12 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
               <span>粉丝</span>
             </Link>
           </nav>}
+          <BadgeWall
+            badges={badges ?? []}
+            loading={!badges && !badgesError}
+            error={badgesError}
+            onRetry={() => setBadgesRevision((value) => value + 1)}
+          />
 
           <PublicProfileContent actor={profile.did} />
         </>
