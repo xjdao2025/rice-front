@@ -14,6 +14,9 @@ import { getSocialProfile, toggleFollow } from './api'
 import { PublicProfileContent } from './PublicProfileContent'
 import { PersonalGrainActions } from '../grains/PersonalGrainActions'
 import { errorMessage } from '~/lib/util'
+import { getWallet } from '../grains/api'
+import { thanksFromWallet, type Thanks } from '../profile/thanks'
+import { ThanksList } from '../profile/ThanksList'
 
 type UserProfileProps = { actor: string; initialSend?: boolean }
 
@@ -29,6 +32,9 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
   const [profile, setProfile] = useState<SocialProfile | null>(null)
   const [error, setError] = useState('')
   const [followError, setFollowError] = useState('')
+  const [thanks, setThanks] = useState<{ received: Thanks[]; sent: Thanks[] } | null>(null)
+  const [thanksError, setThanksError] = useState('')
+  const [thanksRevision, setThanksRevision] = useState(0)
   const [isFollowing, setFollowing] = useState(false)
 
   useEffect(() => {
@@ -81,6 +87,20 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
     }
   }
 
+  // 没有公开的「收到的感谢」接口，只有本人登录后能从自己的稻米流水里读出来。
+  const thanksToken = ownProfile ? session?.token : undefined
+  const sessionUserId = session?.user.id
+  useEffect(() => {
+    if (!thanksToken || !sessionUserId) return
+    let active = true
+    setThanks(null)
+    setThanksError('')
+    void getWallet({ data: { token: thanksToken } })
+      .then((wallet) => { if (active) setThanks(thanksFromWallet(wallet, sessionUserId)) })
+      .catch((reason) => { if (active) setThanksError(errorMessage(reason, '稻米记录暂时无法显示')) })
+    return () => { active = false }
+  }, [thanksToken, sessionUserId, thanksRevision])
+
   return (
     <div className="page social-profile-page">
       {error ? <div className="form-error" role="alert">{error}</div> : null}
@@ -131,6 +151,22 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
               <span>粉丝</span>
             </Link>
           </nav>}
+
+          {ownProfile ? <>
+            <ThanksList
+              items={thanks?.received ?? []}
+              loading={!thanks && !thanksError}
+              error={thanksError}
+              moreHref="/me/grains"
+              onRetry={() => setThanksRevision((value) => value + 1)}
+            />
+            {thanks && thanks.sent.length > 0 ? <ThanksList
+              items={thanks.sent}
+              loading={false}
+              title="我送出的"
+              moreHref="/me/grains"
+            /> : null}
+          </> : null}
 
           <PublicProfileContent actor={profile.did} />
         </>
