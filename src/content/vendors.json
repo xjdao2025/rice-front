@@ -1,0 +1,10 @@
+{
+  "vendors": [
+    {"name": "绿手指份额农园", "handle": "greenfingers.web5.xjdao.xyz", "item": "有机花生油一升", "price": 650, "spot": "市集 A1", "note": "自带瓶子来装", "active": true, "sample": true},
+    {"name": "屏南爱故乡合作社", "handle": "pnagx.web5.xjdao.xyz", "item": "大米两斤装", "price": 150, "spot": "市集 B2", "note": "现场取", "active": true, "sample": true},
+    {"name": "云南云丰耕乡合作社", "handle": "yunnanyfgx.web5.xjdao.xyz", "item": "《糙米布衣野花》一本", "price": 390, "spot": "市集 A3", "note": "会后寄，运费自付", "active": true, "sample": true},
+    {"name": "国仁乡建", "handle": "guorenxiangjian.web5.xjdao.xyz", "item": "围炉煮茶一位", "price": 480, "spot": "书吧茶席", "note": "含野山白茶一壶", "active": true, "sample": true},
+    {"name": "丹心向阳", "handle": "danxinxiangyang.web5.xjdao.xyz", "item": "茶位一小时", "price": 50, "spot": "市集 C1", "note": "", "active": true, "sample": true},
+    {"name": "晋土耕耘", "handle": "jingtugengyun.web5.xjdao.xyz", "item": "线上训练营名额", "price": 200, "spot": "线上", "note": "本周不来现场", "active": false, "sample": true}
+  ]
+}

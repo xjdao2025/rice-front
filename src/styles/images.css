@@ -2,6 +2,10 @@
 .content-image-failure { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 100%; min-height: 100px; padding: 16px; color: var(--xj-text-soft); font-size: var(--xj-font-caption); text-align: center; }
 .content-image-group { gap: 12px; margin-top: 22px; }
 .content-image-thumbnail { display: block; min-width: 0; min-height: 44px; aspect-ratio: 3 / 2; padding: 0; overflow: hidden; border: 1px solid var(--xj-line); border-radius: 12px; background: var(--xj-surface-soft); cursor: pointer; }
+/* 图片没加载出来时露出稻穗占位，不再是一整块灰；图片盖在占位上面 */
+.xj-image-placeholder { position: relative; overflow: hidden; display: grid; place-items: center; background: var(--xj-surface-soft); }
+.xj-image-placeholder > .xj-wheat { width: 24px; height: 24px; color: var(--xj-line-strong); }
+.xj-image-placeholder > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .content-image-thumbnail:hover { border-color: var(--xj-accent); }
 .content-image-thumbnail:focus-visible, .content-image-remove:focus-visible, .content-image-add:focus-within { outline: 3px solid #7e9e62; outline-offset: 4px; }
 .content-image-picker { display: grid; gap: 12px; min-width: 0; }
