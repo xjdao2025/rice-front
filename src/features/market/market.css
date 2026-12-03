@@ -1,0 +1,187 @@
+/* 乡建市集：节点栏、地名戳、节点在地名片、四栏兑换卡、乡建页入口卡、布置我的摊位。公共的 .xj-card / .xj-chip / .xj-btn / .xj-badge / PriceTag 在 app.css。 */
+
+/* 页面头、栏位胶囊、切栏动画、兑换卡、骨架、摊位提示、空状态、入口卡 */
+/* 页面头：标题 26/720，副句 17 soft */
+.xj-exchange-head { margin: 0 0 24px; }
+.xj-exchange-head h1 { margin: 0; font-size: var(--xj-font-heading); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-exchange-head p { margin: 4px 0 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+
+/* 四栏胶囊：复用 .xj-chip-row / .xj-chip；条数 <small> 17px，未选 muted、选中白 80% */
+.xj-exchange-tabs { margin: 0 0 12px; }
+.xj-exchange-tabs .xj-chip { padding: 0 12px; }
+.xj-exchange-tabs .xj-chip small { font-size: var(--xj-font-small); color: var(--xj-muted); font-variant-numeric: tabular-nums; transition: color var(--xj-dur-micro) var(--xj-ease-in-out); }
+.xj-exchange-tabs .xj-chip[aria-pressed="true"] small { color: inherit; opacity: .8; }
+/* 手机：胶囊行全宽 bleed（横滑贴边），四栏等分铺满，390 宽下四栏完整显示、不横向撑破页面。≥ 960 保持原样。 */
+@media (max-width: 959.98px) {
+  .xj-exchange-tabs { margin-inline: calc(var(--xj-page-gutter) * -1); padding-inline: var(--xj-page-gutter); scroll-padding-inline: var(--xj-page-gutter); }
+  .xj-exchange-tabs > .xj-chip { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
+}
+
+/* 切栏：新列表从胶囊所在方向进来 8px；首次进入只淡入 */
+@keyframes xj-exchange-slide-in {
+  from { opacity: 0; transform: translateX(var(--_from, 0)); }
+  to { opacity: 1; transform: none; }
+}
+.xj-exchange-list { animation: xj-exchange-slide-in var(--xj-dur-state) var(--xj-ease-out) both; }
+.xj-exchange-list[data-dir="right"] { --_from: 8px; }
+.xj-exchange-list[data-dir="left"] { --_from: -8px; }
+
+/* 兑换卡片：白卡内边距 0，封面贴边；整张卡可点 */
+.xj-exchange-trade {
+  display: block; width: 100%; padding: 0; overflow: hidden; text-align: left;
+  font-family: inherit; font-size: var(--xj-font-body); color: inherit; text-decoration: none;
+}
+.xj-exchange-trade__cover { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--xj-radius-md) var(--xj-radius-md) 0 0; }
+.xj-exchange-trade__body { display: block; padding: 16px 20px 20px; }
+.xj-exchange-trade__body--figure { padding: 20px; }
+.xj-exchange-trade__head { display: flex; align-items: flex-start; gap: 12px; }
+.xj-exchange-trade__icon { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--xj-surface-tint); color: var(--xj-accent); }
+.xj-exchange-trade__icon svg { width: 22px; height: 22px; }
+.xj-exchange-trade__titles { flex: 1; min-width: 0; display: block; }
+.xj-exchange-trade__title-row { display: flex; align-items: flex-start; gap: 8px; }
+/* 标题最多两行 */
+.xj-exchange-trade__title {
+  flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font-size: var(--xj-font-body); font-weight: 600; line-height: 1.4; color: var(--xj-text);
+}
+.xj-exchange-trade__meta { display: block; margin-top: 4px; font-size: var(--xj-font-small); color: var(--xj-muted); }
+.xj-exchange-trade__note { display: block; margin-top: 12px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+/* 价格签（左）+ 去换（右）垂直居中 */
+.xj-exchange-trade__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.xj-exchange-trade__foot .xj-btn svg { width: 18px; height: 18px; }
+/* 任务栏「得 N」：不是价格签，任务是挣稻米 */
+.xj-exchange-earn { display: inline-flex; align-items: center; gap: 6px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+
+/* 加载骨架：卡片轮廓 + 两行文字条 + 底部价格签/按钮条，不放封面大灰块 */
+.xj-exchange-skeleton { display: grid; gap: 10px; }
+.xj-exchange-skeleton__bar { display: block; height: 22px; width: 70%; border-radius: var(--xj-radius-sm); background: var(--xj-surface-soft); animation: xj-exchange-skeleton-pulse 1.6s var(--xj-ease-in-out) infinite; }
+.xj-exchange-skeleton__bar--short { height: 17px; width: 45%; animation-delay: .18s; }
+.xj-exchange-skeleton__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.xj-exchange-skeleton__price { width: 116px; height: 44px; border-radius: var(--xj-radius-sm); background: var(--xj-surface-soft); animation: xj-exchange-skeleton-pulse 1.6s var(--xj-ease-in-out) infinite; }
+.xj-exchange-skeleton__btn { width: 88px; height: 44px; border-radius: var(--xj-radius-pill); background: var(--xj-surface-soft); animation: xj-exchange-skeleton-pulse 1.6s var(--xj-ease-in-out) infinite; }
+@keyframes xj-exchange-skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+/* 摊位栏顶提示 */
+.xj-vendor-notice {
+  margin: 0 0 12px; padding: 14px 16px; border-radius: var(--xj-radius-sm);
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--xj-surface-tint); color: var(--xj-text-soft); font-size: var(--xj-font-small); line-height: 1.5;
+}
+.xj-vendor-notice svg { width: 18px; height: 18px; margin-top: 3px; flex: none; color: var(--xj-accent); }
+
+/* 空 / 出错：组件库 EmptyState 外套 .xj-empty */
+.xj-exchange-empty { padding: 48px 16px 24px; }
+.xj-exchange-fail { padding-top: 20px; }
+
+/* 乡建页入口卡：强调区、无阴影，整张卡是一个链接 */
+.xj-exchange-entry { margin-top: 12px; display: grid; gap: 14px; color: inherit; text-decoration: none; }
+.xj-exchange-entry__head { display: flex; align-items: center; gap: 8px; }
+.xj-exchange-entry__wheat { flex: none; color: var(--xj-grain); }
+.xj-exchange-entry__title { flex: 1; min-width: 0; font-size: var(--xj-font-lead); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-exchange-entry__more { display: inline-flex; align-items: center; gap: 2px; color: var(--xj-text-soft); font-size: var(--xj-font-small); white-space: nowrap; }
+/* 手机三等分放三样；桌面 ≥ 960 能放四样 */
+.xj-exchange-entry__pile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.xj-exchange-entry__pile > span { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); white-space: nowrap; }
+.xj-exchange-entry__pile em { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+.xj-exchange-entry__pile > span:nth-child(4) { display: none; }
+.xj-exchange-entry__hint { font-size: var(--xj-font-small); color: var(--xj-muted); }
+
+@media (min-width: 960px) {
+  .xj-exchange-tabs { margin-bottom: 16px; }
+  .xj-exchange-entry__pile { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .xj-exchange-entry__pile > span:nth-child(4) { display: flex; }
+}
+
+/* 节点栏：地区胶囊、地名戳、节点名片 */
+.xj-region-label { margin: 20px 0 4px; font-size: var(--xj-font-small); font-weight: 600; color: var(--xj-text-soft); }
+.xj-region-row { margin-bottom: 12px; }
+.xj-chip small { font-size: var(--xj-font-small); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+.xj-chip[aria-pressed="true"] small { color: rgba(255,255,255,.8); }
+
+/* 地名戳 */
+.xj-place-stamp { flex: none; width: 56px; height: 60px; border-radius: var(--xj-radius-sm); background: var(--xj-surface-tint);
+  display: grid; place-content: center; text-align: center; line-height: 1.1; }
+.xj-place-stamp b { font-size: var(--xj-font-body); font-weight: 720; color: var(--xj-accent); }
+.xj-place-stamp small { margin-top: 4px; font-size: 16px; font-weight: 500; color: var(--xj-text-soft); }
+.xj-place-stamp--multi { background: var(--xj-surface-soft); }
+.xj-place-stamp--multi b { color: var(--xj-text-soft); }
+.xj-place-stamp--sm { width: 44px; height: 48px; border-radius: 10px; }
+.xj-place-stamp--sm b { font-size: var(--xj-font-small); }
+.xj-place-stamp--sm small { font-size: 14px; margin-top: 2px; }
+
+/* 节点名片 */
+.xj-node-card { display: grid; gap: 12px; text-align: left; color: inherit; text-decoration: none; }
+.xj-node-card__head { display: flex; gap: 14px; align-items: flex-start; }
+.xj-node-card__name { margin: 0 0 6px; font-size: var(--xj-font-body); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.xj-node-card__sum { margin: 0; font-size: var(--xj-font-small); line-height: 1.6; color: var(--xj-text-soft);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.xj-node-card__offers { display: flex; flex-wrap: wrap; gap: 8px; }
+.xj-node-card__foot { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--xj-line);
+  font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-node-card__more { margin-left: auto; display: inline-flex; align-items: center; color: var(--xj-accent); font-weight: 600; }
+.xj-node-card__more svg { width: 18px; height: 18px; }
+.xj-node-card__extra { align-self: center; font-size: var(--xj-font-caption); color: var(--xj-muted); font-variant-numeric: tabular-nums; }
+/* 切地区后一张张落定 */
+@keyframes xj-settle { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.xj-node-list[data-settle] .xj-node-card { animation: xj-settle var(--xj-dur-state) var(--xj-ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+
+
+/* 节点详情：在地名片与「我们缺人」卡 */
+.xj-node-profile-stack { display: grid; gap: var(--xj-card-gap); margin: var(--xj-card-gap) 0; }
+.xj-node-profile-stack > .xj-card > div > .xj-field-label { margin-bottom: 6px; }
+.xj-need-card { display: grid; gap: 10px; }
+.xj-need-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-node-detail-sub { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; }
+.xj-node-detail-summary { margin: 0 0 4px; font-size: var(--xj-font-small); line-height: 1.6; color: var(--xj-text-soft); }
+.xj-node-place { display: grid; gap: 16px; }
+.xj-node-place-line { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: var(--xj-font-body); line-height: 1.5; color: var(--xj-text); }
+.xj-node-place-line svg { width: 20px; height: 20px; margin-top: 4px; flex: none; color: var(--xj-accent); }
+.xj-node-place-serve { margin: 4px 0 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-node-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 0; margin: 0; list-style: none; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-node-highlights li { display: flex; gap: 8px; align-items: baseline; }
+.xj-node-highlights li::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--xj-grain); }
+.xj-node-market-link { display: inline-flex; align-items: center; gap: 2px; min-height: var(--xj-tap); margin: 4px 0; }
+.xj-node-market-link svg { width: 18px; height: 18px; }
+.xj-need-card__head { display: flex; align-items: center; gap: 8px; }
+.xj-need-card__head h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--xj-font-lead); font-weight: 720; line-height: 1.3; color: var(--xj-text); }
+.xj-need-card__demo { margin: 0; font-size: var(--xj-font-caption); color: var(--xj-muted); }
+.xj-need-card__text { margin: 0; font-size: var(--xj-font-body); font-weight: 600; line-height: 1.45; }
+.xj-need-card__provide { margin: 0; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+
+/* 输入框 */
+.xj-input { width: 100%; min-height: 56px; padding: 0 16px; border: 1px solid var(--xj-line-strong); border-radius: var(--xj-radius-sm); background: var(--xj-surface); font-size: var(--xj-font-body); color: var(--xj-text); }
+textarea.xj-input { padding: 12px 16px; min-height: 96px; resize: vertical; line-height: 1.6; }
+
+/* 布置我的摊位 */
+/* 摊位栏顶部通栏按钮：与下面的提示条隔 12 */
+.xj-stall-open { margin-bottom: 12px; }
+.xj-stall-full-note { margin: -4px 0 12px; }
+
+/* 我的摊位卡：结构同无封面兑换卡，白卡内边距自己给（不留「去换」） */
+.xj-stall-mine { padding: 20px 20px 20px 24px; overflow: hidden; }
+.xj-stall-mine .xj-exchange-trade__title-row { align-items: flex-start; }
+
+/* 弹层表单：字段之间 20；价格框右侧单位「稻米」贴在框里 */
+.xj-stall-form { display: grid; gap: 20px; }
+.xj-stall-submit { display: grid; gap: 12px; }
+.xj-stall-price { display: flex; align-items: center; gap: 12px; }
+.xj-stall-price__wrap { position: relative; }
+.xj-stall-price .xj-input { width: 200px; padding-right: 64px; }
+.xj-stall-price .xj-input:disabled { background: var(--xj-surface-soft); color: var(--xj-muted); }
+.xj-stall-price__unit { position: absolute; right: 16px; top: 50%; translate: 0 -50%; font-size: var(--xj-font-small); color: var(--xj-muted); pointer-events: none; }
+
+/* 「摆上」：整卡 360ms 落下 + 520–1300ms 底色由浅绿退回白；价格签 280ms 后盖印 */
+.xj-stall-mine[data-placed] { animation: xj-stall-drop 360ms var(--xj-ease-spring) both, xj-stall-glow 780ms var(--xj-ease-in-out) 520ms both; }
+.xj-stall-mine[data-placed] .xj-price-tag { animation: xj-stall-stamp 240ms var(--xj-ease-out) 280ms both; }
+@keyframes xj-stall-drop { from { opacity: 0; transform: translateY(-28px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+@keyframes xj-stall-stamp { from { opacity: 0; transform: scale(1.35) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes xj-stall-glow { from { background: var(--xj-tint-strong); } to { background: var(--xj-surface); } }
+
+/* 减少动态：只淡入，价格签不盖印 */
+@media (prefers-reduced-motion: reduce) {
+  .xj-stall-mine[data-placed] { animation: xj-fade-in var(--xj-dur-state) var(--xj-ease-out) both; }
+  .xj-stall-mine[data-placed] .xj-price-tag { animation: none; }
+  .xj-node-list[data-settle] .xj-node-card { animation-delay: 0s !important; }
+}
+
+@keyframes xj-fade-in { from { opacity: 0; } to { opacity: 1; } }

@@ -1,7 +1,7 @@
 import { Button } from '@astryxdesign/core/Button'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { Pencil } from 'lucide-react'
+import { ChevronDown, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { authorDisplayName } from '~/lib/format'
@@ -95,7 +95,6 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
             <Avatar name={authorDisplayName(profile)} src={profile.avatar} size="large" />
             <h1>{authorDisplayName(profile)}</h1>
             <p className="social-profile-handle">@{profile.handle}</p>
-            <p className="social-profile-did">{profile.did}</p>
             {profile.walletAddress ? (
               <p className="social-profile-wallet">Semi ID {profile.walletAddress}</p>
             ) : null}
@@ -133,6 +132,12 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
           </nav>}
 
           <PublicProfileContent actor={profile.did} />
+
+          {/* DID 对大多数人没用，默认收在页面底部 */}
+          <details className="profile-more">
+            <summary>更多信息<ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" /></summary>
+            <div className="profile-more-row"><span>DID</span><code>{profile.did}</code><CopyDidButton did={profile.did} /></div>
+          </details>
         </>
       ) : !error ? (
         <LoadingState label="正在加载用户主页…" className="social-loading" />
@@ -143,4 +148,13 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
       )}
     </div>
   )
+}
+
+function CopyDidButton({ did }: { did: string }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(did); setCopied(true) }
+    catch { setCopied(false) }
+  }
+  return <Button label={copied ? '已复制' : '复制'} variant="ghost" size="sm" clickAction={copy} />
 }
