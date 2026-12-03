@@ -1,0 +1,43 @@
+{
+  "events": [
+    {
+      "id": "sample-coop-dongji", "sample": true,
+      "title": "大理冬集",
+      "when": "2026-12-06",
+      "where": "大理才村",
+      "description": "生态市集与手作工作坊",
+      "target": 3000,
+      "host": { "name": "云丰耕乡", "handle": "sample-yunfenggengxiang" },
+      "payee": { "name": "示例用户", "handle": "sample-shiyonghu" },
+      "pledges": [
+        { "name": "云丰耕乡", "handle": "sample-yunfenggengxiang", "amount": 800, "state": "confirmed" },
+        { "name": "绿手指份额农园", "handle": "sample-lvshouzhi", "amount": 600, "state": "pending" },
+        { "name": "广州国仁绿洲农场", "handle": "sample-guorenlvzhou", "amount": 1600, "state": "to_send" }
+      ],
+      "uses": [
+        { "item": "场地", "amount": 500 },
+        { "item": "物料", "amount": 800 },
+        { "item": "讲师与评审", "amount": 1700 }
+      ]
+    },
+    {
+      "id": "sample-coop-yingxin", "sample": true,
+      "title": "冬集宣传页印刷",
+      "when": "2026-11-30",
+      "where": "大理古城",
+      "description": "印 300 张冬集宣传页，在节点门店发放",
+      "target": 1200,
+      "host": { "name": "屏南爱故乡合作社", "handle": "sample-pnanaiguxiang" },
+      "payee": { "name": "示例用户", "handle": "sample-shiyonghu" },
+      "pledges": [
+        { "name": "屏南爱故乡合作社", "handle": "sample-pnanaiguxiang", "amount": 500, "state": "confirmed" },
+        { "name": "国仁乡建", "handle": "sample-guorenxiangjian", "amount": 400, "state": "confirmed" },
+        { "name": "丹心向阳", "handle": "sample-danxinxiangyang", "amount": 300, "state": "confirmed" }
+      ],
+      "uses": [
+        { "item": "印刷", "amount": 900 },
+        { "item": "运费", "amount": 300 }
+      ]
+    }
+  ]
+}
