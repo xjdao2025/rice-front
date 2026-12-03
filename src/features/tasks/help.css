@@ -1,0 +1,38 @@
+/* 任务页「求助」标签：分段控件用 ~/styles/seg.css，这里只写 xj-tasks-* / xj-help-*。 */
+/* 分段控件与下表之间 20；手机上两项等宽由 .xj-seg__item 的 flex:1 给出 */
+.xj-tasks-seg { margin: 0 0 20px; }
+
+.xj-help-list { display: grid; gap: var(--xj-card-gap); }
+.xj-help-card { padding: 20px; }
+.xj-help-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.xj-help-quote-mark { display: block; width: 32px; height: 24px; flex: none; color: var(--xj-line-strong); }
+/* 原话是卡面主角：20/400，行高 1.6，手机 4 行折叠、桌面 6 行 */
+.xj-help-ask {
+  margin: 6px 0 0; font-size: var(--xj-font-body); line-height: 1.6; color: var(--xj-text); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+}
+.xj-help-ask.is-open { display: block; overflow: visible; }
+.xj-help-more { min-height: var(--xj-tap); padding: 0 6px; margin-left: -6px; border: 0; background: transparent; color: var(--xj-accent); font-family: inherit; font-size: var(--xj-font-small); font-weight: 600; }
+.xj-help-by { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.xj-help-by .avatar { width: 32px; height: 32px; font-size: 15px; }
+.xj-help-by b { display: block; font-size: var(--xj-font-small); font-weight: 600; line-height: 1.35; }
+.xj-help-by div span { display: block; font-size: var(--xj-font-small); color: var(--xj-muted); line-height: 1.35; }
+/* 动作区：上面一条分隔线；「我能帮」整宽（52 高），两个文字链左右分开 */
+.xj-help-actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--xj-line); }
+.xj-help-actions .xj-btn--primary { width: 100%; }
+.xj-help-actions .xj-btn--primary svg { width: 22px; height: 22px; }
+.xj-help-links { display: flex; justify-content: space-between; margin-top: 6px; }
+.xj-help-links .xj-btn--text { gap: 2px; padding: 0 6px; font-size: var(--xj-font-small); font-weight: 600; }
+.xj-help-links .xj-btn--text:first-child { margin-left: -6px; }
+.xj-help-links .xj-btn--text:last-child { margin-right: -6px; }
+.xj-help-links svg { width: 18px; height: 18px; }
+/* 页脚一行：求助是群里挑出来的 */
+.xj-help-foot { margin: 24px 0 0; font-size: var(--xj-font-caption); color: var(--xj-muted); text-align: center; }
+/* 空状态：组件库 EmptyState 外包 .xj-empty，上下留 48 */
+.xj-help-empty { padding: 48px 16px 24px; }
+
+@media (min-width: 960px) {
+  .xj-help-actions { display: flex; align-items: center; gap: 24px; }
+  .xj-help-actions .xj-btn--primary { width: auto; min-width: 180px; }
+  .xj-help-links { gap: 24px; margin: 0; }
+  .xj-help-ask { -webkit-line-clamp: 6; }

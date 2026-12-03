@@ -12,7 +12,8 @@ import type { SocialProfile } from '~/lib/models'
 import { useStoredSession } from '../session/session'
 import { getSocialProfile, toggleFollow } from './api'
 import { PublicProfileContent } from './PublicProfileContent'
-import { PersonalGrainActions } from '../grains/PersonalGrainActions'
+import { PersonalGrainActions, grainReceiveLink, PrintSheet } from '../grains/PersonalGrainActions'
+import { ProfileQrCard } from '../grains/ProfileQrCard'
 import { errorMessage } from '~/lib/util'
 
 type UserProfileProps = { actor: string; initialSend?: boolean }
@@ -49,6 +50,10 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
   }, [initialSend, profile, navigate])
 
   const ownProfile = Boolean(profile && session?.pds.did === profile.did)
+  // 自己的主页才有收款码；打印用的四张小卡和屏幕上的卡片共用同一个链接。
+  const qrLink = profile && ownProfile
+    ? grainReceiveLink(typeof window === 'undefined' ? '' : window.location.origin, profile.did)
+    : ''
 
   const changeFollow = async () => {
     if (!profile) return
@@ -120,6 +125,12 @@ function UserProfileContent({ actor, initialSend = false }: UserProfileProps) {
             {followError ? <div className="social-follow-error" role="alert">{followError}</div> : null}
             <PersonalGrainActions key={profile.did} to={profile.did} />
           </section>
+
+          {/* 资料区下方。PrintSheet 与卡片同级，打印时只有它能显示。 */}
+          {ownProfile && qrLink ? <>
+            <ProfileQrCard profile={profile} />
+            <PrintSheet link={qrLink} nickname={authorDisplayName(profile)} handle={profile.handle} avatarSrc={profile.avatar ?? null} />
+          </> : null}
 
           {profile.socialAvailable !== false && <nav className="social-counts" aria-label="关注关系">
             <Link to="/profile/$actor/following" params={{ actor: profile.did }}>

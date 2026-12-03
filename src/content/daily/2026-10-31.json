@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-31",
+  "sample": true,
+  "empty": true,
+  "nodes": 31,
+  "empty_text": "今天没有新动态",
+  "counts": { "segments": 0, "items": 0 },
+  "overview": {
+    "intro": "今天没有新动态：活动、任务、广场、谢谢卡都没有更新。",
+    "outro": "明天见。"
+  },
+  "share_text": "📮 乡建日报 · 10月31日  #乡建日报\n今天没有新动态：活动、任务、广场、谢谢卡都没有更新。\n明天见。",
+  "segments": [],
+  "refs": { "events": [], "tasks": [], "thanks": [] }
+}

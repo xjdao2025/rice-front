@@ -1,0 +1,50 @@
+/* 日报「保存图片」按钮与长图预览层（公共类名 xj-btn 系列复用 app.css）。桌面端两按钮的列宽也在这里覆盖。 */
+.xj-daily-share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.xj-daily-share-row > .xj-btn { min-width: 0; padding: 0 16px; }
+
+/* 生成中：disabled 但不用灰色禁用样式，保持主色底、白字 80% 透明，光标转成等待 */
+.xj-daily-share-row .xj-poster-btn:disabled {
+  background: var(--xj-accent);
+  color: rgba(255, 255, 255, .8);
+  box-shadow: none;
+  cursor: progress;
+}
+
+.xj-poster-spin { animation: xj-poster-spin 800ms linear infinite; }
+@keyframes xj-poster-spin { to { transform: rotate(360deg); } }
+
+/* 预览层与生成后浮出的缩略图 */
+.xj-poster-btn { position: relative; }
+/* 长图缩略图从按钮正上方浮出：0→240 上浮放大，停 200，440→600 淡出（由 JS 在 600ms 时开预览层） */
+.xj-poster-thumb {
+  position: absolute; left: 50%; bottom: calc(100% + 8px);
+  width: 64px; max-height: 120px; object-fit: cover; object-position: top;
+  border-radius: 8px; box-shadow: var(--xj-shadow-float); pointer-events: none;
+  translate: -50% 0; animation: xj-poster-pop 600ms both;
+}
+@keyframes xj-poster-pop {
+  0%   { opacity: 0; transform: translateY(12px) scale(.6); animation-timing-function: var(--xj-ease-spring); }
+  40%  { opacity: 1; transform: translateY(-20px) scale(1); }
+  73%  { opacity: 1; transform: translateY(-20px) scale(1); animation-timing-function: var(--xj-ease-out); }
+  100% { opacity: 0; transform: translateY(-24px) scale(1); }
+}
+
+.xj-poster-frame { max-height: min(56vh, 520px); overflow-y: auto; padding: 12px; border-radius: var(--xj-radius-sm); background: var(--xj-surface-soft); }
+.xj-poster-frame img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: var(--xj-shadow-card); -webkit-touch-callout: default; }
+.xj-poster-hint { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--xj-font-small); color: var(--xj-text-soft); }
+.xj-poster-hint svg { width: 18px; height: 18px; flex: none; color: var(--xj-accent); }
+.xj-poster-hint b { color: var(--xj-text); }
+.xj-poster-close { min-height: var(--xj-tap); justify-self: center; }
+
+/* 桌面 ≥960：两个按钮各 200 宽占左边，翻页靠右不变（daily.css 里 .xj-daily-actions 是 280px 1fr，这里加一个自己的类提高优先级覆盖）。
+   内容列宽 760：412（两个 200 按钮 + 12 间距）+ 12 + 336（翻页）= 760，翻页按钮从 180 收到 162 才不挤出内容右边缘。 */
+@media (min-width: 960px) {
+  .xj-daily-actions.xj-daily-actions--poster { grid-template-columns: 412px minmax(0, 1fr); }
+  .xj-daily-share-row { grid-template-columns: 200px 200px; }
+  .xj-daily-actions--poster .xj-daily-pager { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xj-poster-spin { animation: none; }
+  .xj-poster-thumb { display: none; }
+}

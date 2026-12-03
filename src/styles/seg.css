@@ -1,0 +1,10 @@
+/* 分段控件（谢谢卡页、任务页「任务 / 求助」共用）：高 48，胶囊圆角，底 surface-soft，选中块 surface + 阴影；桌面收成内容宽。 */
+.xj-seg { display: flex; gap: 4px; padding: 4px; border-radius: var(--xj-radius-pill); background: var(--xj-surface-soft); }
+.xj-seg__item { flex: 1; min-height: 44px; padding: 0 14px; white-space: nowrap; border: 0; border-radius: var(--xj-radius-pill); display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; color: var(--xj-text); font-family: inherit; font-size: var(--xj-font-small); font-weight: 600; cursor: pointer; transition: background-color var(--xj-dur-micro) var(--xj-ease-in-out), box-shadow var(--xj-dur-micro) var(--xj-ease-in-out); }
+.xj-seg__item[aria-selected="true"] { background: var(--xj-surface); box-shadow: var(--xj-shadow-card); }
+.xj-seg__num { font-variant-numeric: tabular-nums; color: var(--xj-muted); }
+.xj-seg__item[aria-selected="true"] .xj-seg__num { color: var(--xj-accent); }
+@media (min-width: 960px) {
+  .xj-seg { display: inline-flex; }
+  .xj-seg__item { flex: none; padding: 0 20px; }
+}
