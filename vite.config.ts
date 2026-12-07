@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   server: {
     proxy: {
+      '/api/oauth/': process.env.XIANGJIAN_BACKEND_URL ?? 'http://localhost:19006',
+      '/v1/posts': process.env.XIANGJIAN_BACKEND_URL ?? 'http://localhost:19006',
       '/auth/semi/': process.env.XIANGJIAN_BACKEND_URL ?? 'http://localhost:19006',
       '/api/attachments': process.env.XIANGJIAN_BACKEND_URL ?? 'http://localhost:19006',
       '/img/': process.env.XIANGJIAN_BACKEND_URL ?? 'http://localhost:19006',

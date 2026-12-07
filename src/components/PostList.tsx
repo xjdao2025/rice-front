@@ -1,3 +1,4 @@
+import { PostArticle } from './PostArticle'
 /// <reference types="vite/client" />
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -95,6 +96,7 @@ export function PostCard({ post, detail = false, commentCount, onOpenComments, o
       >
         <PostText text={postDisplayText(post.record.text, category)} />
       </p>
+      <PostArticle embed={post.record.embed ?? post.embed} />
       {post.images?.length ? <ImageGroup images={post.images} className="post-image-grid" /> : null}
       <PostActions post={post} commentCount={commentCount} onOpenComments={onOpenComments} onRepostChange={onRepostChange} onPostDeleted={onPostDeleted} />
     </article>

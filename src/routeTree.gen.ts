@@ -26,6 +26,8 @@ import { Route as AllianceIndexRouteImport } from './routes/alliance.index'
 import { Route as AllianceDocumentsRouteImport } from './routes/alliance.documents'
 import { Route as AllianceGrainGrantsRouteImport } from './routes/alliance.grain-grants'
 import { Route as AllianceNodesRouteImport } from './routes/alliance.nodes'
+import { Route as DeveloperOauthRouteImport } from './routes/developer.oauth'
+import { Route as DeveloperPaymentsRouteImport } from './routes/developer.payments'
 import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as MeIndexRouteImport } from './routes/me.index'
 import { Route as MeEventsRouteImport } from './routes/me.events'
@@ -35,6 +37,9 @@ import { Route as MePostsRouteImport } from './routes/me.posts'
 import { Route as MeSettingsRouteImport } from './routes/me.settings'
 import { Route as MeTasksRouteImport } from './routes/me.tasks'
 import { Route as NodesNodeIdRouteImport } from './routes/nodes.$nodeId'
+import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
+import { Route as PointCheckoutIndexRouteImport } from './routes/point-checkout.index'
+import { Route as PointCheckoutCheckoutTokenRouteImport } from './routes/point-checkout.$checkoutToken'
 import { Route as ProfileActorRouteImport } from './routes/profile.$actor'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
 import { Route as TasksTaskIdRouteImport } from './routes/tasks.$taskId'
@@ -43,6 +48,7 @@ import { Route as AllianceAnnouncementsIdRouteImport } from './routes/alliance.a
 import { Route as AllianceProposalsIdRouteImport } from './routes/alliance.proposals.$id'
 import { Route as MeGrainsReceiveRouteImport } from './routes/me.grains_.receive'
 import { Route as MeGrainsSendRouteImport } from './routes/me.grains_.send'
+import { Route as MePointsPointIdRouteImport } from './routes/me.points.$pointId'
 import { Route as MeSettingsIndexRouteImport } from './routes/me.settings.index'
 import { Route as MeSettingsAccountRouteImport } from './routes/me.settings.account'
 import { Route as MeSettingsProfileRouteImport } from './routes/me.settings.profile'
@@ -143,6 +149,16 @@ const AllianceNodesRoute = AllianceNodesRouteImport.update({
   path: '/nodes',
   getParentRoute: () => AllianceRoute,
 } as any)
+const DeveloperOauthRoute = DeveloperOauthRouteImport.update({
+  id: '/developer/oauth',
+  path: '/developer/oauth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeveloperPaymentsRoute = DeveloperPaymentsRouteImport.update({
+  id: '/developer/payments',
+  path: '/developer/payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsEventIdRoute = EventsEventIdRouteImport.update({
   id: '/events_/$eventId',
   path: '/events/$eventId',
@@ -188,6 +204,22 @@ const NodesNodeIdRoute = NodesNodeIdRouteImport.update({
   path: '/nodes/$nodeId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
+  id: '/oauth/authorize',
+  path: '/oauth/authorize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PointCheckoutIndexRoute = PointCheckoutIndexRouteImport.update({
+  id: '/point-checkout/',
+  path: '/point-checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PointCheckoutCheckoutTokenRoute =
+  PointCheckoutCheckoutTokenRouteImport.update({
+    id: '/point-checkout/$checkoutToken',
+    path: '/point-checkout/$checkoutToken',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProfileActorRoute = ProfileActorRouteImport.update({
   id: '/profile/$actor',
   path: '/profile/$actor',
@@ -226,6 +258,11 @@ const MeGrainsReceiveRoute = MeGrainsReceiveRouteImport.update({
 const MeGrainsSendRoute = MeGrainsSendRouteImport.update({
   id: '/grains_/send',
   path: '/grains/send',
+  getParentRoute: () => MeRoute,
+} as any)
+const MePointsPointIdRoute = MePointsPointIdRouteImport.update({
+  id: '/points/$pointId',
+  path: '/points/$pointId',
   getParentRoute: () => MeRoute,
 } as any)
 const MeSettingsIndexRoute = MeSettingsIndexRouteImport.update({
@@ -318,6 +355,8 @@ export interface FileRoutesByFullPath {
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/developer/oauth': typeof DeveloperOauthRoute
+  '/developer/payments': typeof DeveloperPaymentsRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
@@ -326,16 +365,20 @@ export interface FileRoutesByFullPath {
   '/me/settings': typeof MeSettingsRouteWithChildren
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
+  '/point-checkout/$checkoutToken': typeof PointCheckoutCheckoutTokenRoute
   '/profile/$actor': typeof ProfileActorRouteWithChildren
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
   '/me/': typeof MeIndexRoute
+  '/point-checkout/': typeof PointCheckoutIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
   '/me/grains/receive': typeof MeGrainsReceiveRoute
   '/me/grains/send': typeof MeGrainsSendRouteWithChildren
+  '/me/points/$pointId': typeof MePointsPointIdRoute
   '/me/settings/account': typeof MeSettingsAccountRoute
   '/me/settings/profile': typeof MeSettingsProfileRoute
   '/nodes/$nodeId/events': typeof NodesNodeIdEventsRoute
@@ -365,6 +408,8 @@ export interface FileRoutesByTo {
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/developer/oauth': typeof DeveloperOauthRoute
+  '/developer/payments': typeof DeveloperPaymentsRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
@@ -372,15 +417,19 @@ export interface FileRoutesByTo {
   '/me/posts': typeof MePostsRoute
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
+  '/point-checkout/$checkoutToken': typeof PointCheckoutCheckoutTokenRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance': typeof AllianceIndexRoute
   '/me': typeof MeIndexRoute
+  '/point-checkout': typeof PointCheckoutIndexRoute
   '/tasks': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
   '/me/grains/receive': typeof MeGrainsReceiveRoute
   '/me/grains/send': typeof MeGrainsSendRouteWithChildren
+  '/me/points/$pointId': typeof MePointsPointIdRoute
   '/me/settings/account': typeof MeSettingsAccountRoute
   '/me/settings/profile': typeof MeSettingsProfileRoute
   '/nodes/$nodeId/events': typeof NodesNodeIdEventsRoute
@@ -414,6 +463,8 @@ export interface FileRoutesById {
   '/alliance/documents': typeof AllianceDocumentsRoute
   '/alliance/grain-grants': typeof AllianceGrainGrantsRoute
   '/alliance/nodes': typeof AllianceNodesRoute
+  '/developer/oauth': typeof DeveloperOauthRoute
+  '/developer/payments': typeof DeveloperPaymentsRoute
   '/events_/$eventId': typeof EventsEventIdRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
@@ -422,16 +473,20 @@ export interface FileRoutesById {
   '/me/settings': typeof MeSettingsRouteWithChildren
   '/me/tasks': typeof MeTasksRoute
   '/nodes/$nodeId': typeof NodesNodeIdRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
+  '/point-checkout/$checkoutToken': typeof PointCheckoutCheckoutTokenRoute
   '/profile/$actor': typeof ProfileActorRouteWithChildren
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/tasks/new': typeof TasksNewRoute
   '/alliance/': typeof AllianceIndexRoute
   '/me/': typeof MeIndexRoute
+  '/point-checkout/': typeof PointCheckoutIndexRoute
   '/tasks/': typeof TasksIndexRoute
   '/alliance/announcements/$id': typeof AllianceAnnouncementsIdRoute
   '/alliance/proposals/$id': typeof AllianceProposalsIdRoute
   '/me/grains_/receive': typeof MeGrainsReceiveRoute
   '/me/grains_/send': typeof MeGrainsSendRouteWithChildren
+  '/me/points/$pointId': typeof MePointsPointIdRoute
   '/me/settings/account': typeof MeSettingsAccountRoute
   '/me/settings/profile': typeof MeSettingsProfileRoute
   '/nodes_/$nodeId/events': typeof NodesNodeIdEventsRoute
@@ -466,6 +521,8 @@ export interface FileRouteTypes {
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/developer/oauth'
+    | '/developer/payments'
     | '/events/$eventId'
     | '/me/events'
     | '/me/grains'
@@ -474,16 +531,20 @@ export interface FileRouteTypes {
     | '/me/settings'
     | '/me/tasks'
     | '/nodes/$nodeId'
+    | '/oauth/authorize'
+    | '/point-checkout/$checkoutToken'
     | '/profile/$actor'
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance/'
     | '/me/'
+    | '/point-checkout/'
     | '/tasks/'
     | '/alliance/announcements/$id'
     | '/alliance/proposals/$id'
     | '/me/grains/receive'
     | '/me/grains/send'
+    | '/me/points/$pointId'
     | '/me/settings/account'
     | '/me/settings/profile'
     | '/nodes/$nodeId/events'
@@ -513,6 +574,8 @@ export interface FileRouteTypes {
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/developer/oauth'
+    | '/developer/payments'
     | '/events/$eventId'
     | '/me/events'
     | '/me/grains'
@@ -520,15 +583,19 @@ export interface FileRouteTypes {
     | '/me/posts'
     | '/me/tasks'
     | '/nodes/$nodeId'
+    | '/oauth/authorize'
+    | '/point-checkout/$checkoutToken'
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance'
     | '/me'
+    | '/point-checkout'
     | '/tasks'
     | '/alliance/announcements/$id'
     | '/alliance/proposals/$id'
     | '/me/grains/receive'
     | '/me/grains/send'
+    | '/me/points/$pointId'
     | '/me/settings/account'
     | '/me/settings/profile'
     | '/nodes/$nodeId/events'
@@ -561,6 +628,8 @@ export interface FileRouteTypes {
     | '/alliance/documents'
     | '/alliance/grain-grants'
     | '/alliance/nodes'
+    | '/developer/oauth'
+    | '/developer/payments'
     | '/events_/$eventId'
     | '/me/events'
     | '/me/grains'
@@ -569,16 +638,20 @@ export interface FileRouteTypes {
     | '/me/settings'
     | '/me/tasks'
     | '/nodes/$nodeId'
+    | '/oauth/authorize'
+    | '/point-checkout/$checkoutToken'
     | '/profile/$actor'
     | '/tasks/$taskId'
     | '/tasks/new'
     | '/alliance/'
     | '/me/'
+    | '/point-checkout/'
     | '/tasks/'
     | '/alliance/announcements/$id'
     | '/alliance/proposals/$id'
     | '/me/grains_/receive'
     | '/me/grains_/send'
+    | '/me/points/$pointId'
     | '/me/settings/account'
     | '/me/settings/profile'
     | '/nodes_/$nodeId/events'
@@ -609,9 +682,14 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SemiCallbackRoute: typeof SemiCallbackRoute
   TasksRoute: typeof TasksRouteWithChildren
+  DeveloperOauthRoute: typeof DeveloperOauthRoute
+  DeveloperPaymentsRoute: typeof DeveloperPaymentsRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
   NodesNodeIdRoute: typeof NodesNodeIdRoute
+  OauthAuthorizeRoute: typeof OauthAuthorizeRoute
+  PointCheckoutCheckoutTokenRoute: typeof PointCheckoutCheckoutTokenRoute
   ProfileActorRoute: typeof ProfileActorRouteWithChildren
+  PointCheckoutIndexRoute: typeof PointCheckoutIndexRoute
   NodesNodeIdEventsRoute: typeof NodesNodeIdEventsRoute
   NodesNodeIdFundRoute: typeof NodesNodeIdFundRoute
   NodesNodeIdGrainsRoute: typeof NodesNodeIdGrainsRoute
@@ -741,6 +819,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AllianceNodesRouteImport
       parentRoute: typeof AllianceRoute
     }
+    '/developer/oauth': {
+      id: '/developer/oauth'
+      path: '/developer/oauth'
+      fullPath: '/developer/oauth'
+      preLoaderRoute: typeof DeveloperOauthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/developer/payments': {
+      id: '/developer/payments'
+      path: '/developer/payments'
+      fullPath: '/developer/payments'
+      preLoaderRoute: typeof DeveloperPaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events_/$eventId': {
       id: '/events_/$eventId'
       path: '/events/$eventId'
@@ -804,6 +896,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NodesNodeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oauth/authorize': {
+      id: '/oauth/authorize'
+      path: '/oauth/authorize'
+      fullPath: '/oauth/authorize'
+      preLoaderRoute: typeof OauthAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/point-checkout/': {
+      id: '/point-checkout/'
+      path: '/point-checkout'
+      fullPath: '/point-checkout/'
+      preLoaderRoute: typeof PointCheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/point-checkout/$checkoutToken': {
+      id: '/point-checkout/$checkoutToken'
+      path: '/point-checkout/$checkoutToken'
+      fullPath: '/point-checkout/$checkoutToken'
+      preLoaderRoute: typeof PointCheckoutCheckoutTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile/$actor': {
       id: '/profile/$actor'
       path: '/profile/$actor'
@@ -858,6 +971,13 @@ declare module '@tanstack/react-router' {
       path: '/grains/send'
       fullPath: '/me/grains/send'
       preLoaderRoute: typeof MeGrainsSendRouteImport
+      parentRoute: typeof MeRoute
+    }
+    '/me/points/$pointId': {
+      id: '/me/points/$pointId'
+      path: '/points/$pointId'
+      fullPath: '/me/points/$pointId'
+      preLoaderRoute: typeof MePointsPointIdRouteImport
       parentRoute: typeof MeRoute
     }
     '/me/settings/': {
@@ -1021,6 +1141,7 @@ interface MeRouteChildren {
   MeIndexRoute: typeof MeIndexRoute
   MeGrainsReceiveRoute: typeof MeGrainsReceiveRoute
   MeGrainsSendRoute: typeof MeGrainsSendRouteWithChildren
+  MePointsPointIdRoute: typeof MePointsPointIdRoute
 }
 
 const MeRouteChildren: MeRouteChildren = {
@@ -1033,6 +1154,7 @@ const MeRouteChildren: MeRouteChildren = {
   MeIndexRoute: MeIndexRoute,
   MeGrainsReceiveRoute: MeGrainsReceiveRoute,
   MeGrainsSendRoute: MeGrainsSendRouteWithChildren,
+  MePointsPointIdRoute: MePointsPointIdRoute,
 }
 
 const MeRouteWithChildren = MeRoute._addFileChildren(MeRouteChildren)
@@ -1094,9 +1216,14 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SemiCallbackRoute: SemiCallbackRoute,
   TasksRoute: TasksRouteWithChildren,
+  DeveloperOauthRoute: DeveloperOauthRoute,
+  DeveloperPaymentsRoute: DeveloperPaymentsRoute,
   EventsEventIdRoute: EventsEventIdRoute,
   NodesNodeIdRoute: NodesNodeIdRoute,
+  OauthAuthorizeRoute: OauthAuthorizeRoute,
+  PointCheckoutCheckoutTokenRoute: PointCheckoutCheckoutTokenRoute,
   ProfileActorRoute: ProfileActorRouteWithChildren,
+  PointCheckoutIndexRoute: PointCheckoutIndexRoute,
   NodesNodeIdEventsRoute: NodesNodeIdEventsRoute,
   NodesNodeIdFundRoute: NodesNodeIdFundRoute,
   NodesNodeIdGrainsRoute: NodesNodeIdGrainsRoute,

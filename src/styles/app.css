@@ -326,6 +326,7 @@ input:-webkit-autofill:focus {
 .grain-metrics > :is(div, a) { min-width: 0; min-height: 62px; border-radius: 10px; display: grid; place-content: center; gap: 3px; background: rgba(255,255,255,.62); text-align: center; }
 .grain-metrics b { font-size: var(--xj-font-body); overflow-wrap: anywhere; }
 .business-section > .grain-metrics { margin-bottom: 12px; }
+.point-wallet-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 20px; }
 .grain-metrics span { color: var(--xj-muted); font-size: var(--xj-font-caption); }
 .profile-menu { border: 1px solid var(--xj-line); border-radius: 14px; overflow: hidden; background: var(--xj-surface); }
 .profile-menu-row { width: 100%; min-height: 76px; padding: 13px 14px; border: 0; border-bottom: 1px solid var(--xj-line); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: transparent; text-align: left; }
@@ -793,3 +794,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .pagination-loading > .astryx-spinner { visibility: hidden; animation: reveal-loading .01s .8s forwards; }
 @keyframes reveal-loading { to { visibility: visible; } }
 .visually-hidden, .refresh-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.payment-app-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.payment-app-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
+.payment-app-details dd { margin: 0; overflow-wrap: anywhere; }
+.payment-app-secret { display: block; padding: 12px; border-radius: 8px; background: var(--xj-surface); overflow-wrap: anywhere; user-select: all; }
