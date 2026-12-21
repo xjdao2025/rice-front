@@ -29,7 +29,7 @@ export const serverFunctionFetch: CustomFetch = async (input, init) => {
     : null
   const envelope = body && typeof body === 'object' ? body as Record<string, unknown> : null
   if (envelope?.isSerializedRedirect || envelope?.isNotFound === true) return response
-  if (response.ok && envelope && Object.hasOwn(envelope, 'result')) return response
+  if (response.ok && envelope && Object.prototype.hasOwnProperty.call(envelope, 'result')) return response
 
   if (response.status === 401) throw new Error('登录状态已失效，请重新登录。')
   if (response.status === 403) throw new Error('请求验证失败，请刷新页面后重试。')

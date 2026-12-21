@@ -1,3 +1,4 @@
+import './object-has-own'
 import { businessCopy } from './business-copy'
 
 export const BACKEND_BASE =
@@ -47,7 +48,7 @@ export async function readJson(response: Response) {
 
   const errors = body.errors as JsonObject | undefined
   const code = typeof body.error === 'string' ? body.error : ''
-  if (Object.hasOwn(errorMessages, code)) {
+  if (Object.prototype.hasOwnProperty.call(errorMessages, code)) {
     const message = response.status >= 500 && ['ExpiredToken', 'InvalidToken', 'JwtExpired', 'AuthMissing'].includes(code)
       ? '服务暂时不可用，请稍后重试。' : errorMessages[code]
     throw new RequestError(message, response.status, code)
@@ -74,15 +75,37 @@ export async function fetchWithTimeout<T>(
   timeoutMs: number,
   read: (response: Response) => T | Promise<T>,
 ): Promise<T> {
-  const timeout = AbortSignal.timeout(timeoutMs)
-  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout
+  const caller = init?.signal
+  if (caller?.aborted) throw caller.reason ?? new DOMException('Aborted', 'AbortError')
+
+  let signal: AbortSignal
+  let cleanup: (() => void) | undefined
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' && (!caller || typeof AbortSignal.any === 'function')) {
+    const timeout = AbortSignal.timeout(timeoutMs)
+    signal = caller ? AbortSignal.any([caller, timeout]) : timeout
+  } else {
+    // Older WebViews support AbortController but lack the static AbortSignal helpers.
+    const controller = new AbortController()
+    signal = controller.signal
+    const cancel = () => controller.abort(caller?.reason)
+    caller?.addEventListener('abort', cancel)
+    const timer = setTimeout(() => {
+      controller.abort()
+    }, timeoutMs)
+    cleanup = () => {
+      clearTimeout(timer)
+      caller?.removeEventListener('abort', cancel)
+    }
+  }
   try {
     return await read(await fetch(input, { ...init, signal }))
   } catch (error) {
-    init?.signal?.throwIfAborted()
-    if (timeout.aborted) throw new Error('请求超时，请稍后重试。')
+    if (caller?.aborted) throw caller.reason ?? error
+    if (signal.aborted) throw new Error('请求超时，请稍后重试。')
     if (error instanceof TypeError) throw new Error('网络连接失败，请检查网络后重试。')
     throw error
+  } finally {
+    cleanup?.()
   }
 }
 
