@@ -1,3 +1,4 @@
+import { demoOrigin, livePackets } from '~/features/points/demo-origin'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { LoginLink } from '~/features/session/LoginLink'
@@ -8,7 +9,7 @@ export const Route = createFileRoute('/packet-confirm')({
   validateSearch: (s: Record<string,unknown>) => ({ ticket:String(s.ticket || '') }),
   component: Confirm,
 })
-const home = 'https://point-demo.xjdao.net/packets'
+const home = demoOrigin + '/packets'
 const time = (n:number) => new Date(n*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})
 function Confirm() {
   const {ticket}=Route.useSearch()
@@ -35,6 +36,7 @@ function Confirm() {
   return <main className="page" style={{maxWidth:460,margin:'30px auto',padding:24,lineHeight:1.65}}>
     <a href={p?home+'/'+p.id:home}>← 返回 Point Demo</a>
     <h1>确认红包拨款</h1>
+    {livePackets && <strong>生产站 · 确认后会扣除真实稻米</strong>}
     {isReady && !session ? <LoginLink>登录 xjdao 继续</LoginLink> : !v || !p ? !error && '正在核对红包…' :
       <section style={{background:'white',padding:22,borderRadius:22}}>
         <strong>{p.title}</strong>
