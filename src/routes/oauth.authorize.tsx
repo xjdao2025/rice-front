@@ -1,3 +1,4 @@
+import { demoOrigin } from '~/features/points/demo-origin'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { ArrowRight, Fingerprint, LockKeyhole, UserRound } from 'lucide-react'
@@ -69,7 +70,7 @@ function Authorize() {
         </> : !request ? <>
           <h2>从应用发起登录</h2>
           <p>在要登录的应用中选择「使用 xjdao 登录」，然后在这里确认应用可以读取哪些资料。</p>
-          <a className="oauth-primary" href="https://point-demo.xjdao.net/">前往 Point Demo 体验 <ArrowRight size={18} /></a>
+          <a className="oauth-primary" href={demoOrigin}>前往 Point Demo 体验 <ArrowRight size={18} /></a>
         </> : request && isReady && !session ? <>
           <h2>请先登录 xjdao</h2>
           <p>登录后可以查看应用名称、所需资料并决定是否授权。</p>

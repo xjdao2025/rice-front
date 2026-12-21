@@ -1,3 +1,4 @@
+import { demoOrigin, faucetUrl } from '~/features/points/demo-origin'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { LoginLink } from '~/features/session/LoginLink'
@@ -27,10 +28,10 @@ function Connect() {
     }).catch(() => { if (active) setError(true) })
     return () => { active = false }
   }, [isReady, token, state])
-  if (error || !/^[a-f0-9]{64}$/.test(state)) return <a href="https://point-demo.xjdao.net/faucet">返回积分商店重新登录</a>
-  return <main><h1>登录积分商店</h1>
-    {isReady && !session ? <LoginLink>使用 xjdao 账号登录</LoginLink> : <p>正在返回积分商店…</p>}
-    <form ref={form} method="post" action="https://point-demo.xjdao.net/faucet/callback">
+  if (error || !/^[a-f0-9]{64}$/.test(state)) return <a href={faucetUrl}>返回 Point Demo 重新登录</a>
+  return <main><h1>登录 Point Demo</h1>
+    {isReady && !session ? <LoginLink>使用 xjdao 账号登录</LoginLink> : <p>正在返回 Point Demo…</p>}
+    <form ref={form} method="post" action={demoOrigin + '/faucet/callback'}>
       <input ref={field} type="hidden" name="ticket" />
     </form>
   </main>

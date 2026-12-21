@@ -18,6 +18,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MeRouteImport } from './routes/me'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PacketConfirmRouteImport } from './routes/packet-confirm'
 import { Route as PointDemoConnectRouteImport } from './routes/point-demo-connect'
 import { Route as PostsRouteImport } from './routes/posts'
 import { Route as RegisterRouteImport } from './routes/register'
@@ -110,6 +111,11 @@ const MeRoute = MeRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PacketConfirmRoute = PacketConfirmRouteImport.update({
+  id: '/packet-confirm',
+  path: '/packet-confirm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PointDemoConnectRoute = PointDemoConnectRouteImport.update({
@@ -366,6 +372,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/me': typeof MeRouteWithChildren
   '/notifications': typeof NotificationsRoute
+  '/packet-confirm': typeof PacketConfirmRoute
   '/point-demo-connect': typeof PointDemoConnectRoute
   '/posts': typeof PostsRoute
   '/register': typeof RegisterRoute
@@ -423,6 +430,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
+  '/packet-confirm': typeof PacketConfirmRoute
   '/point-demo-connect': typeof PointDemoConnectRoute
   '/posts': typeof PostsRoute
   '/register': typeof RegisterRoute
@@ -480,6 +488,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/me': typeof MeRouteWithChildren
   '/notifications': typeof NotificationsRoute
+  '/packet-confirm': typeof PacketConfirmRoute
   '/point-demo-connect': typeof PointDemoConnectRoute
   '/posts': typeof PostsRoute
   '/register': typeof RegisterRoute
@@ -541,6 +550,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/me'
     | '/notifications'
+    | '/packet-confirm'
     | '/point-demo-connect'
     | '/posts'
     | '/register'
@@ -598,6 +608,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/notifications'
+    | '/packet-confirm'
     | '/point-demo-connect'
     | '/posts'
     | '/register'
@@ -654,6 +665,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/me'
     | '/notifications'
+    | '/packet-confirm'
     | '/point-demo-connect'
     | '/posts'
     | '/register'
@@ -714,6 +726,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MeRoute: typeof MeRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
+  PacketConfirmRoute: typeof PacketConfirmRoute
   PointDemoConnectRoute: typeof PointDemoConnectRoute
   PostsRoute: typeof PostsRoute
   RegisterRoute: typeof RegisterRoute
@@ -799,6 +812,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/packet-confirm': {
+      id: '/packet-confirm'
+      path: '/packet-confirm'
+      fullPath: '/packet-confirm'
+      preLoaderRoute: typeof PacketConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/point-demo-connect': {
@@ -1273,6 +1293,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MeRoute: MeRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
+  PacketConfirmRoute: PacketConfirmRoute,
   PointDemoConnectRoute: PointDemoConnectRoute,
   PostsRoute: PostsRoute,
   RegisterRoute: RegisterRoute,
