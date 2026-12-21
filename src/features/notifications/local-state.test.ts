@@ -27,11 +27,12 @@ it('keeps precise reads and cleared messages across reopening, isolated by accou
   expect(applyNotificationState('bob', rows)).toEqual(rows)
 })
 
-it('does not clear messages or emit success when browser storage refuses the write', () => {
+it('reports temporary notification changes when browser storage refuses the write', () => {
   const dispatchEvent = vi.fn()
   vi.stubGlobal('window', { localStorage: { getItem: () => null, setItem: () => { throw new Error('Storage full') } }, dispatchEvent })
   const read = { ...unread, isRead: true }
-  expect(() => saveNotificationState('alice', [read], 'hidden')).toThrow('Storage full')
-  expect(applyNotificationState('alice', [read])).toEqual([read])
-  expect(dispatchEvent).not.toHaveBeenCalled()
+  expect(saveNotificationState('alice', [read], 'hidden')).toBe(false)
+  expect(applyNotificationState('alice', [read])).toEqual([])
+  expect(applyNotificationState('bob', [read])).toEqual([read])
+  expect(dispatchEvent).toHaveBeenCalledOnce()
 })

@@ -1,3 +1,4 @@
+import { CopyButton } from '~/components/CopyButton'
 import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { IconButton } from '@astryxdesign/core/IconButton'
@@ -48,14 +49,8 @@ export function PersonalGrainActions({ to, nodeId }: { to?: string; nodeId?: str
 
 export function ReceiveGrainPage() {
   const { session } = useStoredSession()
-  const [copyError, setCopyError] = useState('')
-  const [copied, setCopied] = useState(false)
   if (!session) return <LoginLink className="primary-link">登录后接收稻米</LoginLink>
   const link = grainReceiveLink(typeof window === 'undefined' ? '' : window.location.origin, session.pds.did)
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(link); setCopied(true); setCopyError('') }
-    catch { setCopyError('未能复制，请手动复制下方链接。') }
-  }
   return <div className="page business-panel form-stack">
         <div className="grain-receive-card">
           <div className="grain-receive-qr"><QRCode value={link} size={180} title="收稻米码" /></div>
@@ -65,8 +60,7 @@ export function ReceiveGrainPage() {
         </div>
         <p>请对方扫描收稻米码，核对一下账号后送稻米。</p>
         <a href={link} style={{ overflowWrap: 'anywhere' }}>{link}</a>
-        {copyError && <p className="inline-error" role="alert">{copyError}</p>}
-        <div className="form-actions"><Button label={copied ? '已复制' : '复制接收链接'} variant="primary" clickAction={copy} /></div>
+        <div className="form-actions"><CopyButton key={link} text={link} /></div>
       </div>
 }
 

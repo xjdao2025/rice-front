@@ -1,3 +1,4 @@
+import { CopyButton } from '~/components/CopyButton'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'
@@ -89,20 +90,19 @@ function PaymentAppCard({ app, token, pointName }: { app: PaymentApp; token: str
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
-  const [copied, setCopied] = useState(false)
   const pending = useRef(false)
 
   useEffect(() => { setStored(app.credential_stored) }, [app.credential_stored])
 
   useEffect(() => {
-    const hide = () => { if (document.hidden) { setSecret(''); setCopied(false) } }
+    const hide = () => { if (document.hidden) { setSecret('') } }
     document.addEventListener('visibilitychange', hide)
     return () => document.removeEventListener('visibilitychange', hide)
   }, [])
 
   async function loadCredential(rotate = false) {
     if (pending.current) return
-    pending.current = true; setBusy(true); setError(''); setSecret(''); setCopied(false)
+    pending.current = true; setBusy(true); setError(''); setSecret('')
     try {
       const result = await (rotate ? rotatePaymentCredential : revealPaymentCredential)({ data: { token, appId: app.id } })
       setSecret(result.credential); setStored(true); setConfirm(false)
@@ -124,8 +124,8 @@ function PaymentAppCard({ app, token, pointName }: { app: PaymentApp; token: str
     {secret ? <>
       <code className="payment-app-secret">{secret}</code>
       <div className="form-actions">
-        <Button label={copied ? '已复制' : '复制密钥'} variant="primary" onClick={() => { void navigator.clipboard.writeText(secret).then(() => setCopied(true), () => setError('复制失败，请手动复制。')) }} />
-        <Button label="隐藏密钥" variant="secondary" onClick={() => { setSecret(''); setCopied(false) }} />
+        <CopyButton text={secret} secret />
+        <Button label="隐藏密钥" variant="secondary" onClick={() => { setSecret('') }} />
       </div>
       <p className="muted">将密钥保存到应用服务端环境变量。请妥善保管，避免分享给他人。</p>
     </> : stored && <Button label={busy ? '正在读取…' : '查看密钥'} variant="secondary" isDisabled={busy} onClick={() => void loadCredential()} />}

@@ -1,3 +1,4 @@
+import { readLocal, writeLocal } from '~/lib/browser-storage'
 import type { NotificationView } from '~/lib/models'
 import { NOTIFICATIONS_READ_EVENT } from './api'
 import { mergeBy } from '~/lib/util'
@@ -21,7 +22,7 @@ export function mergeNotificationRows(current: NotificationView[], next: Notific
 function readState(account: string): LocalState {
   if (typeof window === 'undefined') return {}
   try {
-    const value: unknown = JSON.parse(window.localStorage.getItem(NOTIFICATION_STORAGE_PREFIX + account) || '{}')
+    const value: unknown = JSON.parse(readLocal(NOTIFICATION_STORAGE_PREFIX + account) || '{}')
     return value && typeof value === 'object' && !Array.isArray(value)
       ? Object.fromEntries(Object.entries(value).filter(([, state]) => state === 'read' || state === 'hidden')) : {}
   } catch { return {} }
@@ -39,6 +40,7 @@ export function saveNotificationState(account: string, notifications: Notificati
   for (const notification of notifications) {
     if (next[notificationKey(notification)] !== 'hidden') next[notificationKey(notification)] = state
   }
-  window.localStorage.setItem(NOTIFICATION_STORAGE_PREFIX + account, JSON.stringify(next))
+  const persisted = writeLocal(NOTIFICATION_STORAGE_PREFIX + account, JSON.stringify(next))
   window.dispatchEvent(new Event(NOTIFICATIONS_READ_EVENT))
+  return persisted
 }

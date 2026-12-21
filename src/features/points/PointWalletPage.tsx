@@ -1,3 +1,4 @@
+import { CopyButton } from '~/components/CopyButton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'
@@ -33,7 +34,6 @@ function WalletContent({ token, pointId, mode, initialTo, handle }: { token: str
   const [confirm, setConfirm] = useState(false)
   const [sent, setSent] = useState('')
   const [scan, setScan] = useState(false)
-  const [copied, setCopied] = useState(false)
   const sending = useRef(false)
   const request = useRef<{ payload: string; id: string } | undefined>(undefined)
   const navigate = Route.useNavigate()
@@ -96,7 +96,7 @@ function WalletContent({ token, pointId, mode, initialTo, handle }: { token: str
       <div className="grain-receive-card"><div className="grain-receive-qr">{link && <QRCode value={link} size={180} title="接收积分码" />}</div><strong>@{handle}</strong><span>{wallet?.name}</span></div>
       <p>请对方扫描二维码，核对账号和积分后送出。</p>
       <a href={link} style={{ overflowWrap: 'anywhere' }}>{link}</a>
-      <Button label={copied ? '已复制' : '复制接收链接'} variant="primary" onClick={() => { void navigator.clipboard.writeText(link).then(() => setCopied(true), () => setError('未能复制，请手动复制链接。')) }} />
+      <CopyButton key={link} text={link} />
     </>}
     {mode === 'send' && (sent ? <><p role="status">{sent}</p><Button label="查看积分记录" variant="primary" onClick={() => void navigate({ search: { mode: 'history', to: '' } })} /></> : <>
       {scan ? <GrainScannerPage onRead={read} parseCode={parse} assetName="积分" /> : <Button label="扫码接收积分码" variant="secondary" onClick={() => setScan(true)} />}
