@@ -11,7 +11,7 @@ import { formatTimestamp } from '~/lib/format'
 import { useStoredSession } from '../session/session'
 import { fundCommunity, getWallet, walletEntryIncoming, type RiceWallet, type WalletEntry } from './api'
 import { PersonalGrainActions } from './PersonalGrainActions'
-import { errorMessage } from '~/lib/util'
+import { errorMessage, newRequestId } from '~/lib/util'
 
 const labels: Record<WalletEntry['kind'], string> = { reserved: '冻结稻米', refunded: '退还稻米', grant: '发放稻米', gift: '送稻米', reward: '内容赞赏', task_reward: '任务激励', event_fee: '活动报名', community_fund: '向节点转入稻米' }
 export function GrainHistoryPage({ nodeId }: { nodeId?: string }) {
@@ -81,7 +81,7 @@ export function CommunityFunding({ nodeId, token, onFunded, startOpen = false }:
   const amountError = amount ? integerInputError(amount, '转入稻米数量', 1) : null
   const submit = async () => {
     if (busy || !amount || integerInputError(amount, '转入稻米数量', 1)) return
-    if (request.current?.amount !== amount) request.current = { amount, id: crypto.randomUUID() }
+    if (request.current?.amount !== amount) request.current = { amount, id: newRequestId() }
     setBusy(true); setError('')
     try {
       const funded = await fundCommunity({ data: { token, nodeId, amount: Number(amount), clientRequestId: request.current.id } })
