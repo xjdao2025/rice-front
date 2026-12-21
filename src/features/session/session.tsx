@@ -1,3 +1,4 @@
+import { readLocal, temporaryValue, writeLocal } from '~/lib/browser-storage'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 import type { RiceSession, RiceUser } from '~/lib/models'
@@ -29,7 +30,7 @@ function listen<E extends Event>(target: EventTarget, type: string, listener: (e
 function readStoredValue(): unknown {
   if (typeof window === 'undefined') return null
   try {
-    const value = window.localStorage.getItem(STORAGE_KEY)
+    const value = readLocal(STORAGE_KEY)
     return value ? JSON.parse(value) : null
   } catch {
     return null
@@ -50,8 +51,7 @@ export function writeStoredSession(session: RiceSession | null) {
   if (session !== null && !isRiceSession(session)) throw new Error('登录信息不完整，请重新登录。')
   if (typeof window === 'undefined') return
 
-  if (session) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
-  else window.localStorage.removeItem(STORAGE_KEY)
+  writeLocal(STORAGE_KEY, session ? JSON.stringify(session) : null, true)
   window.dispatchEvent(new Event(CHANGE_EVENT))
 }
 
@@ -205,6 +205,7 @@ export async function logoutStoredSession(
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<RiceSession | null>(null)
+  const [temporary, setTemporary] = useState(false)
   const [isReady, setIsReady] = useState(false)
   const [recoveryError, setRecoveryError] = useState('')
 
@@ -214,6 +215,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const sync = async () => {
       const currentRevision = ++revision
       const stored = readStoredSession()
+      setTemporary(temporaryValue(STORAGE_KEY))
       setSession(stored)
       setIsReady(true)
       setRecoveryError('')
@@ -256,6 +258,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   return (
     <SessionContext.Provider value={{ session, isReady, recoveryError, saveSession: writeStoredSession }}>
+      {temporary && <p role="status" style={{ margin: 0, padding: '10px 16px', background: '#fff2cf', color: '#503700' }}>
+        {session ? '浏览器存储受限，登录仅在当前页面有效，刷新或离开后需重新登录。' : '无法确认已清除浏览器中的登录信息，请清除本站数据后再离开。'}
+        在微信中可从右上角菜单选择在浏览器中打开。
+      </p>}
       {children}
     </SessionContext.Provider>
   )

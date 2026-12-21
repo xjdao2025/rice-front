@@ -1,0 +1,18 @@
+.oauth-card h2 { margin: 0; font-size: 1.42rem; }
+.oauth-card p { margin: 0; color: var(--xj-muted); line-height: 1.65; }
+.oauth-card h2 + p { margin-top: .4rem; }
+.oauth-account, .oauth-access { display: flex; align-items: flex-start; gap: .8rem; }
+.oauth-account { padding: 1rem; background: var(--xj-surface-tint); border-radius: 12px; }
+.oauth-card svg { flex-shrink: 0; }
+.oauth-account svg, .oauth-access svg { margin-top: .15rem; color: var(--xj-accent); }
+.oauth-account strong { display: block; overflow-wrap: anywhere; }
+.oauth-card small { display: block; color: var(--xj-muted); margin-bottom: .25rem; }
+.oauth-access ul { margin: .35rem 0 0; padding-inline-start: 1.2rem; line-height: 1.6; }
+.oauth-actions { display: grid; gap: .6rem; }
+.oauth-card :is(.oauth-primary,.oauth-secondary) { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .55rem 1rem; border-radius: 12px; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
+.oauth-card .oauth-primary { background: var(--xj-accent); color: white; border: 1px solid transparent; }
+.oauth-card .oauth-secondary { background: var(--xj-surface); color: inherit; border: 1px solid var(--xj-line); }
+.oauth-card button:disabled { opacity: .6; cursor: wait; }
+.oauth-card :focus-visible { outline: 2px solid var(--xj-accent); outline-offset: 3px; }
+.oauth-loading { animation: oauth-show-loading 0s .35s both; }
+@keyframes oauth-show-loading { from { opacity: 0; } to { opacity: 1; } }

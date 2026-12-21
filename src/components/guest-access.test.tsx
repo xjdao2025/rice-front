@@ -70,12 +70,23 @@ describe('child-page back navigation', () => {
 })
 
 describe('guest access', () => {
-  it('does not flash guest controls or mount content before session restoration', () => {
+  it.each(['/me', '/compose', '/nodes/example/fund', '/point-checkout/order'])('keeps %s gated before session restoration', pathname => {
+    state.pathname = pathname
     state.isReady = false
     const html = renderToStaticMarkup(<AppShell><p>content</p></AppShell>)
     expect(html).not.toContain('href="/login"')
     expect(html).not.toContain('<p>content</p>')
-    expect(html).toContain('正在恢复登录状态')
+    expect(html).toContain('aria-busy="true"')
+    expect(html).not.toContain('正在恢复登录状态')
+  })
+
+  it.each(['/', '/tasks', '/events', '/alliance', '/posts', '/login', '/oauth/authorize', '/point-checkout'])('renders %s while login controls wait for session restoration', pathname => {
+    state.pathname = pathname
+    state.isReady = false
+    const html = renderToStaticMarkup(<AppShell><p>public plaza</p></AppShell>)
+    expect(html).toContain('<p>public plaza</p>')
+    expect(html).not.toContain('正在恢复登录状态')
+    expect(html).not.toContain('href="/login"')
   })
 
   it('keeps the shared brand and current navigation selected while the next route loads', () => {

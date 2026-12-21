@@ -1,0 +1,39 @@
+.rice-checkout {
+  width: min(100% - 24px, 460px);
+  box-sizing: border-box;
+  margin: clamp(18px, 5vw, 58px) auto;
+  overflow: hidden;
+  border: 1px solid #d8e2d6;
+  border-radius: 22px;
+  background: #fff;
+  color: #233a2d;
+  box-shadow: 0 12px 40px #1e412112;
+}
+.rice-checkout-brand, .rice-checkout-details dt, .rice-checkout-primary, .rice-checkout-back {
+  display: flex; align-items: center; gap: 8px;
+}
+.rice-checkout-brand { padding: 16px 24px; font-weight: 700; font-size: 15px; }
+.rice-checkout-brand svg { color: #486841; }
+.rice-checkout-brand span { margin-left: auto; color: #59675b; font-size: 13px; font-weight: 500; }
+.rice-checkout-total, .rice-checkout-empty { text-align: center; padding: 28px 20px; }
+.rice-checkout-total { background: linear-gradient(135deg,#edf5e7,#faf8ec); border-block: 1px solid #e0e7da; }
+.rice-checkout-total.closed { background: #f3f4ef; }
+.rice-checkout-mark { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #43683e; }
+.rice-checkout h1 { margin: 10px 0 6px; font-size: 19px; line-height: 1.4; color: inherit; }
+.rice-checkout-amount { font: 650 clamp(32px,7vw,52px)/1.15 system-ui,sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rice-checkout-amount small { display: inline-block; font-size: 16px; font-weight: 600; }
+.rice-checkout-body { padding: 8px clamp(16px,5vw,30px) 22px; }
+.rice-checkout-details { margin: 0; }
+.rice-checkout-details div { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 14px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid #e7ebe5; }
+.rice-checkout-details dt { color: #566457; font-size: 14px; }
+.rice-checkout-details dt svg { width: 16px; height: 16px; }
+.rice-checkout-details dd { text-align: right; margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+.rice-checkout-actions { display: grid; gap: 4px; margin-top: 22px; }
+.rice-checkout .rice-checkout-primary, .rice-checkout-back { justify-content: center; min-height: 44px; text-decoration: none; font: inherit; }
+.rice-checkout .rice-checkout-primary { padding: 8px 16px; box-sizing: border-box; background: #315b3e; color: #fff; border: 0; border-radius: 12px; font-weight: 650; cursor: pointer; }
+.rice-checkout .rice-checkout-primary:disabled { opacity: .65; cursor: not-allowed; }
+.rice-checkout-back, .rice-checkout-note, .rice-checkout-empty p { color: #526052; }
+.rice-checkout-empty p { margin: 8px 0 20px; }
+.rice-checkout-error { color: #992d29; }
+.rice-checkout :focus-visible { outline: 3px solid #ae791c; outline-offset: 2px; }
+.rice-checkout-handle { display: block; margin-top: 3px; color: #566457; font-size: 14px; font-weight: 400; overflow-wrap: anywhere; }

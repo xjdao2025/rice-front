@@ -12,7 +12,7 @@ import { integerInputError } from '~/lib/integer-input'
 import type { CommunityNode } from '../nodes/api'
 import type { RiceSession } from '~/lib/models'
 import { getEvents, saveEvent, type RiceEvent } from './api'
-import { errorMessage } from '~/lib/util'
+import { errorMessage, newRequestId } from '~/lib/util'
 
 const emptyFields = { node_id: '', title: '', description: '', organizer_contact: '', location: '', application_deadline: '', starts_at: '', ends_at: '', fee_amount: '0', capacity: '' }
 type EventTimes = Pick<typeof emptyFields, 'application_deadline' | 'starts_at' | 'ends_at'>
@@ -110,7 +110,7 @@ export function EventCreateForm({ session, nodes, initialDraft, initialError = '
     if (numberError) { setError(numberError); return false }
     const timeError = eventTimeError(fields, Date.now(), 'ends_at', allowPastDates)
     if (timeError) { setError(timeError); return false }
-    if (!requestId.current) requestId.current = crypto.randomUUID()
+    if (!requestId.current) requestId.current = newRequestId()
     setBusy(true); setError(''); setNotice('')
     try {
       const attachment_ids = await imageSelection.upload(session.token)

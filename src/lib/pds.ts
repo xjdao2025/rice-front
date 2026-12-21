@@ -29,7 +29,7 @@ export function thumbUrl(preset: 'feed' | 'full' | 'avatar', did: string, cid: s
   return `/img/${preset}/${did}/${cid}`
 }
 
-const APPVIEW_AVATAR = /\/img\/avatar\/plain\/(did:plc:[a-z2-7]+)\/(bafkrei[a-z2-7]+)@/
+const APPVIEW_AVATAR = /\/img\/avatar\/plain\/(did:plc:[a-z2-7]+)\/(bafkrei[a-z2-7]{52})(?=@|[?#]|$)/
 export function avatarUrl(url: string) {
   const match = APPVIEW_AVATAR.exec(url)
   return match ? thumbUrl('avatar', match[1], match[2]) : url

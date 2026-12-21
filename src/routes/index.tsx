@@ -15,11 +15,11 @@ export const Route = createFileRoute('/')({
   loaderDeps: ({ search }) => ({ tag: search.tag }),
   loader: {
     handler: async ({ deps: { tag } }) => {
-      const bannersPromise = getBanners().catch(() => [])
+      const banners = getBanners().catch(() => [])
       let session = readStoredSession()
       // 按标签看的那一页不进缓存:缓存只存完整的首页
       const cachedFeed = tag ? null : readCachedFeed(session?.pds.did)
-      if (cachedFeed) return { feed: cachedFeed, banners: await bannersPromise }
+      if (cachedFeed) return { feed: cachedFeed, banners }
       if (session && tokenExpiresSoon(session.pds.access_jwt)) {
         await refreshStoredSession(session).catch(() => undefined)
         session = readStoredSession()
@@ -32,7 +32,7 @@ export const Route = createFileRoute('/')({
         },
       })
       if (!tag) writeCachedFeed(feed, session?.pds.did)
-      return { feed, banners: await bannersPromise }
+      return { feed, banners }
     },
     staleReloadMode: 'blocking',
   },

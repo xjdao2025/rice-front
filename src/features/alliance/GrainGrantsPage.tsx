@@ -1,3 +1,4 @@
+import '~/styles/grain-history.css'
 import { Button } from '@astryxdesign/core/Button'
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'

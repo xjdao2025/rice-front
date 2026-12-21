@@ -27,6 +27,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const previousSession = useRef<{ accountId?: string; token?: string } | null>(null)
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false)
   const pathname = useRouterState({ select: (state) => (state.resolvedLocation ?? state.location).pathname.replace(/\/+$/, '') || '/' })
+  const accountPage = /^\/(?:me|compose|notifications|developer)(?:\/|$)/.test(pathname)
+    || /^\/nodes\/[^/]+\/(?:grains|fund)(?:\/|$)/.test(pathname)
+    || /^\/point-checkout\/.+/.test(pathname)
+  const waitingForAccount = accountPage && !isReady
+  const [showRecovery, setShowRecovery] = useState(false)
+  useEffect(() => {
+    if (!waitingForAccount) { setShowRecovery(false); return }
+    const timer = window.setTimeout(() => setShowRecovery(true), 350)
+    return () => window.clearTimeout(timer)
+  }, [waitingForAccount])
   const navigating = useRouterState({ select: (state) => state.isLoading && state.location.href !== state.resolvedLocation?.href })
   const href = useRouterState({ select: (state) => state.location.href })
   useEffect(() => {
@@ -120,7 +130,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main key={session?.user.id ?? 'guest'} className={pathname === '/compose' ? 'page-frame compose-frame' : 'page-frame'}>{recoveryError && <p className="inline-error" role="alert">{recoveryError}</p>}{isReady ? children : <LoadingState label="正在恢复登录状态" className="page initial-loading loading-line" />}<SiteFooter /></main>
+      <main key={pathname === '/semi-callback' ? 'semi-callback' : session?.user.id ?? 'guest'} className={pathname === '/compose' ? 'page-frame compose-frame' : 'page-frame'}>{recoveryError && <p className="inline-error" role="alert">{recoveryError}</p>}{waitingForAccount
+        ? <div className="page initial-loading" aria-busy="true">{showRecovery && <LoadingState label="正在恢复登录状态" />}</div>
+        : children}<SiteFooter /></main>
       {navigating && <LoadingProgress label="正在加载页面…" />}
 
       <nav className="bottom-nav" aria-label="主要导航">

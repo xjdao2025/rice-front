@@ -36,6 +36,7 @@ const reasonCopy: Record<string, { label: string; action: string }> = {
 }
 
 const SOURCE_LABEL = { social: '帖子互动通知', business: '任务、活动与节点通知' } as const
+const temporaryNotice = '浏览器存储受限，通知状态仅在当前页面有效，刷新后会恢复。'
 const failureText = (reason: unknown) => errorMessage(reason, '请稍后重试。')
 
 export function notificationTitle(notification: NotificationView) {
@@ -160,8 +161,8 @@ function NotificationInbox({ session, isReady }: { session: RiceSession | null; 
   const saveLocalState = (items: NotificationView[], state: 'read' | 'hidden') => {
     if (!account) return
     try {
-      saveNotificationState(account, items, state)
-      setError('')
+      const persisted = saveNotificationState(account, items, state)
+      setError(persisted ? '' : temporaryNotice)
     } catch { setError(state === 'hidden' ? '未能清除已读消息，请检查浏览器存储后重试。' : '未能保存已读状态，请检查浏览器存储后重试。') }
   }
 
@@ -187,7 +188,8 @@ function NotificationInbox({ session, isReady }: { session: RiceSession | null; 
           source.cursor = page.cursor
         })
       }
-      saveNotificationState(account, applyNotificationState(account, all).filter((notification) => notification.isRead), 'hidden')
+      const persisted = saveNotificationState(account, applyNotificationState(account, all).filter((notification) => notification.isRead), 'hidden')
+      setError(persisted ? '' : temporaryNotice)
     } catch (reason) {
       if (current === lifetime.current) setClearError(`未能清除已读消息：${failureText(reason)}`)
     } finally { if (current === lifetime.current) setClearing(false) }
