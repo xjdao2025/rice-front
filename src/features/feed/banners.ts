@@ -7,6 +7,7 @@ export type Banner = {
   id: string
   url: string
   position: number
+  thumbnails?: { width: number; url: string }[]
   image: RiceAttachment | null
 }
 

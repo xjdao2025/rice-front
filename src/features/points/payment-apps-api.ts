@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { setResponseHeader } from '@tanstack/react-start/server'
-import { backendData } from '~/lib/http'
+import { backend, backendData } from '~/lib/http'
 import { credential, id, object, text } from '~/lib/validation'
 
 export type PaymentApp = {
@@ -15,7 +15,7 @@ export type PaymentApp = {
 
 export const listPaymentApps = createServerFn({ method: 'POST' })
   .validator(object({ token: credential }))
-  .handler(({ data }) => backendData<PaymentApp[]>('/api/payment-apps', { token: data.token }))
+  .handler(({ data }) => backend<{ data: PaymentApp[]; rice_point_id?: string | null }>('/api/payment-apps', { token: data.token }))
 
 export const registerPaymentApp = createServerFn({ method: 'POST' })
   .validator(object({ token: credential, pointId: id, name: text(255, 1), returnUrl: text(2048, 1) }))

@@ -12,11 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AllianceRouteImport } from './routes/alliance'
 import { Route as ComposeRouteImport } from './routes/compose'
+import { Route as DemoFaucetRouteImport } from './routes/demo-faucet'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MeRouteImport } from './routes/me'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PointDemoConnectRouteImport } from './routes/point-demo-connect'
 import { Route as PostsRouteImport } from './routes/posts'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SearchRouteImport } from './routes/search'
@@ -30,6 +32,7 @@ import { Route as DeveloperOauthRouteImport } from './routes/developer.oauth'
 import { Route as DeveloperPaymentsRouteImport } from './routes/developer.payments'
 import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as MeIndexRouteImport } from './routes/me.index'
+import { Route as MeAccountsRouteImport } from './routes/me.accounts'
 import { Route as MeEventsRouteImport } from './routes/me.events'
 import { Route as MeGrainsRouteImport } from './routes/me.grains'
 import { Route as MeIdentityRouteImport } from './routes/me.identity'
@@ -79,6 +82,11 @@ const ComposeRoute = ComposeRouteImport.update({
   path: '/compose',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemoFaucetRoute = DemoFaucetRouteImport.update({
+  id: '/demo-faucet',
+  path: '/demo-faucet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsRoute = EventsRouteImport.update({
   id: '/events',
   path: '/events',
@@ -102,6 +110,11 @@ const MeRoute = MeRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PointDemoConnectRoute = PointDemoConnectRouteImport.update({
+  id: '/point-demo-connect',
+  path: '/point-demo-connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PostsRoute = PostsRouteImport.update({
@@ -167,6 +180,11 @@ const EventsEventIdRoute = EventsEventIdRouteImport.update({
 const MeIndexRoute = MeIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => MeRoute,
+} as any)
+const MeAccountsRoute = MeAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
   getParentRoute: () => MeRoute,
 } as any)
 const MeEventsRoute = MeEventsRouteImport.update({
@@ -342,11 +360,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/alliance': typeof AllianceRouteWithChildren
   '/compose': typeof ComposeRoute
+  '/demo-faucet': typeof DemoFaucetRoute
   '/events': typeof EventsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/me': typeof MeRouteWithChildren
   '/notifications': typeof NotificationsRoute
+  '/point-demo-connect': typeof PointDemoConnectRoute
   '/posts': typeof PostsRoute
   '/register': typeof RegisterRoute
   '/search': typeof SearchRoute
@@ -358,6 +378,7 @@ export interface FileRoutesByFullPath {
   '/developer/oauth': typeof DeveloperOauthRoute
   '/developer/payments': typeof DeveloperPaymentsRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/me/accounts': typeof MeAccountsRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
   '/me/identity': typeof MeIdentityRoute
@@ -397,10 +418,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compose': typeof ComposeRoute
+  '/demo-faucet': typeof DemoFaucetRoute
   '/events': typeof EventsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
+  '/point-demo-connect': typeof PointDemoConnectRoute
   '/posts': typeof PostsRoute
   '/register': typeof RegisterRoute
   '/search': typeof SearchRoute
@@ -411,6 +434,7 @@ export interface FileRoutesByTo {
   '/developer/oauth': typeof DeveloperOauthRoute
   '/developer/payments': typeof DeveloperPaymentsRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/me/accounts': typeof MeAccountsRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
   '/me/identity': typeof MeIdentityRoute
@@ -450,11 +474,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/alliance': typeof AllianceRouteWithChildren
   '/compose': typeof ComposeRoute
+  '/demo-faucet': typeof DemoFaucetRoute
   '/events': typeof EventsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/me': typeof MeRouteWithChildren
   '/notifications': typeof NotificationsRoute
+  '/point-demo-connect': typeof PointDemoConnectRoute
   '/posts': typeof PostsRoute
   '/register': typeof RegisterRoute
   '/search': typeof SearchRoute
@@ -466,6 +492,7 @@ export interface FileRoutesById {
   '/developer/oauth': typeof DeveloperOauthRoute
   '/developer/payments': typeof DeveloperPaymentsRoute
   '/events_/$eventId': typeof EventsEventIdRoute
+  '/me/accounts': typeof MeAccountsRoute
   '/me/events': typeof MeEventsRoute
   '/me/grains': typeof MeGrainsRoute
   '/me/identity': typeof MeIdentityRoute
@@ -508,11 +535,13 @@ export interface FileRouteTypes {
     | '/'
     | '/alliance'
     | '/compose'
+    | '/demo-faucet'
     | '/events'
     | '/forgot-password'
     | '/login'
     | '/me'
     | '/notifications'
+    | '/point-demo-connect'
     | '/posts'
     | '/register'
     | '/search'
@@ -524,6 +553,7 @@ export interface FileRouteTypes {
     | '/developer/oauth'
     | '/developer/payments'
     | '/events/$eventId'
+    | '/me/accounts'
     | '/me/events'
     | '/me/grains'
     | '/me/identity'
@@ -563,10 +593,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/compose'
+    | '/demo-faucet'
     | '/events'
     | '/forgot-password'
     | '/login'
     | '/notifications'
+    | '/point-demo-connect'
     | '/posts'
     | '/register'
     | '/search'
@@ -577,6 +609,7 @@ export interface FileRouteTypes {
     | '/developer/oauth'
     | '/developer/payments'
     | '/events/$eventId'
+    | '/me/accounts'
     | '/me/events'
     | '/me/grains'
     | '/me/identity'
@@ -615,11 +648,13 @@ export interface FileRouteTypes {
     | '/'
     | '/alliance'
     | '/compose'
+    | '/demo-faucet'
     | '/events'
     | '/forgot-password'
     | '/login'
     | '/me'
     | '/notifications'
+    | '/point-demo-connect'
     | '/posts'
     | '/register'
     | '/search'
@@ -631,6 +666,7 @@ export interface FileRouteTypes {
     | '/developer/oauth'
     | '/developer/payments'
     | '/events_/$eventId'
+    | '/me/accounts'
     | '/me/events'
     | '/me/grains'
     | '/me/identity'
@@ -672,11 +708,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AllianceRoute: typeof AllianceRouteWithChildren
   ComposeRoute: typeof ComposeRoute
+  DemoFaucetRoute: typeof DemoFaucetRoute
   EventsRoute: typeof EventsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   MeRoute: typeof MeRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
+  PointDemoConnectRoute: typeof PointDemoConnectRoute
   PostsRoute: typeof PostsRoute
   RegisterRoute: typeof RegisterRoute
   SearchRoute: typeof SearchRoute
@@ -721,6 +759,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComposeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo-faucet': {
+      id: '/demo-faucet'
+      path: '/demo-faucet'
+      fullPath: '/demo-faucet'
+      preLoaderRoute: typeof DemoFaucetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events': {
       id: '/events'
       path: '/events'
@@ -754,6 +799,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/point-demo-connect': {
+      id: '/point-demo-connect'
+      path: '/point-demo-connect'
+      fullPath: '/point-demo-connect'
+      preLoaderRoute: typeof PointDemoConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/posts': {
@@ -845,6 +897,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/me/'
       preLoaderRoute: typeof MeIndexRouteImport
+      parentRoute: typeof MeRoute
+    }
+    '/me/accounts': {
+      id: '/me/accounts'
+      path: '/accounts'
+      fullPath: '/me/accounts'
+      preLoaderRoute: typeof MeAccountsRouteImport
       parentRoute: typeof MeRoute
     }
     '/me/events': {
@@ -1132,6 +1191,7 @@ const MeGrainsSendRouteWithChildren = MeGrainsSendRoute._addFileChildren(
 )
 
 interface MeRouteChildren {
+  MeAccountsRoute: typeof MeAccountsRoute
   MeEventsRoute: typeof MeEventsRoute
   MeGrainsRoute: typeof MeGrainsRoute
   MeIdentityRoute: typeof MeIdentityRoute
@@ -1145,6 +1205,7 @@ interface MeRouteChildren {
 }
 
 const MeRouteChildren: MeRouteChildren = {
+  MeAccountsRoute: MeAccountsRoute,
   MeEventsRoute: MeEventsRoute,
   MeGrainsRoute: MeGrainsRoute,
   MeIdentityRoute: MeIdentityRoute,
@@ -1206,11 +1267,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AllianceRoute: AllianceRouteWithChildren,
   ComposeRoute: ComposeRoute,
+  DemoFaucetRoute: DemoFaucetRoute,
   EventsRoute: EventsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   MeRoute: MeRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
+  PointDemoConnectRoute: PointDemoConnectRoute,
   PostsRoute: PostsRoute,
   RegisterRoute: RegisterRoute,
   SearchRoute: SearchRoute,

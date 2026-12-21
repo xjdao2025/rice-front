@@ -41,12 +41,11 @@ describe('post interaction rendering', () => {
     expect(renderToStaticMarkup(<PostActions post={post} commentAction="hidden" />)).not.toContain('条评论')
   })
 
-  it('shows the exact two-level comment count only after it is known', () => {
+  it('uses the listed reply count until an exact count is supplied', () => {
     state.session = { user: { id: 'alice' }, pds: { did: 'did:alice' } } as RiceSession
     const directOnly = { ...post, replyCount: 1 }
     const pending = renderToStaticMarkup(<PostActions post={directOnly} />)
-    expect(pending).toContain('aria-label="评论"')
-    expect(pending).not.toContain('1 条评论')
+    expect(pending).toContain('aria-label="1 条评论"')
     const loaded = renderToStaticMarkup(<PostActions post={directOnly} commentCount={2} />)
     expect(loaded).toContain('aria-label="2 条评论"')
   })

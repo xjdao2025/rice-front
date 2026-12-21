@@ -19,7 +19,7 @@ vi.mock('~/features/social/api', () => ({ searchUsers: mock.users }))
 vi.mock('@tanstack/react-router', async (original) => ({
   ...await original<typeof import('@tanstack/react-router')>(),
   Link: () => null,
-  createFileRoute: () => (options: unknown) => ({ options, useSearch: () => ({ q: mock.q }), useNavigate: () => mock.navigate }),
+  getRouteApi: () => ({ useSearch: () => ({ q: mock.q }), useNavigate: () => mock.navigate }),
   useRouterState: ({ select }: { select: (state: unknown) => unknown }) => {
     const current = { pathname: '/search', search: { q: mock.q }, state: { __TSR_key: mock.entryKey } }
     return select({ location: mock.pending ?? current, resolvedLocation: mock.resolved ?? current })
@@ -49,7 +49,7 @@ vi.mock('react', async (original) => ({
   },
 }))
 
-import { SearchPage } from './search'
+import { SearchPage } from '~/features/search/SearchPage'
 
 function elements(node: ReactNode): Array<ReactElement<Record<string, unknown>>> {
   if (Array.isArray(node)) return node.flatMap(elements)

@@ -1,7 +1,6 @@
-import { CopyButton } from '~/components/CopyButton'
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import QRCode from 'react-qr-code'
+import { ReceiveGrainCard } from './ReceiveGrainCard'
 import { Avatar } from '~/components/Avatar'
 import { LoadingState } from '~/components/LoadingState'
 import { errorMessage } from '~/lib/util'
@@ -36,15 +35,9 @@ export function NodeReceiveGrainPage({ nodeId }: { nodeId: string }) {
   if (error) return <div className="page"><p className="inline-error" role="alert">{error}</p></div>
   if (!node) return <LoadingState label="正在加载节点…" className="page loading-line" />
   const link = nodeFundLink(typeof window === 'undefined' ? '' : window.location.origin, nodeId)
-  return <div className="page business-panel form-stack">
-    <div className="grain-receive-card">
-      <div className="grain-receive-qr"><QRCode value={link} size={180} title="节点收稻米码" /></div>
-      <NodeCard node={node} />
-    </div>
-    <p>请对方扫码或打开链接，把稻米转入这个节点。</p>
-    <a href={link} style={{ overflowWrap: 'anywhere' }}>{link}</a>
-    <div className="form-actions"><CopyButton key={link} text={link} /></div>
-  </div>
+  return <ReceiveGrainCard link={link} title="节点收稻米码" instructions="请对方扫码或打开链接，把稻米转入这个节点。">
+    <NodeCard node={node} />
+  </ReceiveGrainCard>
 }
 
 /** 扫节点收稻米码打开的页面:把自己的稻米转入节点 */

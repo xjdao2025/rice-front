@@ -1,4 +1,5 @@
 import { CopyButton } from '~/components/CopyButton'
+import '~/styles/grain-history.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'

@@ -100,7 +100,7 @@ beforeEach(() => {
 afterEach(() => { leave(); vi.clearAllMocks(); vi.unstubAllGlobals() })
 
 it('keeps tag results isolated from the full-home cache on initial load, refresh and pagination', async () => {
-  const page = visit({ initialFeed: feed('tag-ssr'), banners: [], tag: '活动' })
+  const page = visit({ initialFeed: feed('tag-ssr'), banners: Promise.resolve([]), tag: '活动' })
   page.render(); await page.settle()
   expect(page.posts().map((post) => post.record.text)).toEqual(['#活动 tag-first'])
   expect(mock.getPosts).toHaveBeenLastCalledWith({ data: { accessJwt: 'alice-jwt', did: 'did:alice', tag: '活动' } })
@@ -122,7 +122,7 @@ it('keeps tag results isolated from the full-home cache on initial load, refresh
 
 it('uses the server-rendered tag feed for guests and still refreshes only that tag', async () => {
   mock.session = null
-  const page = visit({ initialFeed: feed('tag-ssr'), banners: [], tag: '活动' })
+  const page = visit({ initialFeed: feed('tag-ssr'), banners: Promise.resolve([]), tag: '活动' })
   page.render(); await page.settle()
   expect(page.posts().map((post) => post.record.text)).toEqual(['#活动 tag-ssr'])
   expect(mock.getPosts).not.toHaveBeenCalled()
@@ -133,7 +133,7 @@ it('uses the server-rendered tag feed for guests and still refreshes only that t
 })
 
 it('continues to reuse the full-home cache for the ordinary plaza, including post-change refreshes', async () => {
-  const page = visit({ initialFeed: feed('older-ssr', false), banners: [] })
+  const page = visit({ initialFeed: feed('older-ssr', false), banners: Promise.resolve([]) })
   page.render(); await page.settle()
   expect(page.posts().map((post) => post.record.text)).toEqual(['full-home'])
   mock.readCache.mockReturnValue(feed('full-home-refreshed', false))

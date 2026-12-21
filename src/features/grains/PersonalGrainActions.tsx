@@ -1,10 +1,9 @@
-import { CopyButton } from '~/components/CopyButton'
 import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useMatch, useNavigate } from '@tanstack/react-router'
-import QRCode from 'react-qr-code'
+import { ReceiveGrainCard } from './ReceiveGrainCard'
 import { QrCode, ScanLine, Send } from 'lucide-react'
 import { DetailDialog } from '~/components/DetailDialog'
 import { Avatar } from '~/components/Avatar'
@@ -12,6 +11,7 @@ import { UserIdentity } from '~/components/UserIdentity'
 import { integerInputError } from '~/lib/integer-input'
 import type { RicePublicUser, RiceSession } from '~/lib/models'
 import { readStoredSession, useStoredSession } from '../session/session'
+import { getSocialConnections } from '../social/api'
 import { LoginLink } from '../session/LoginLink'
 import { findTransferRecipients, getWallet, sendPersonalGrains, type PersonalTransfer, type TransferRecipients } from './api'
 import { GrainScannerPage } from './GrainScannerPage'
@@ -51,17 +51,11 @@ export function ReceiveGrainPage() {
   const { session } = useStoredSession()
   if (!session) return <LoginLink className="primary-link">登录后接收稻米</LoginLink>
   const link = grainReceiveLink(typeof window === 'undefined' ? '' : window.location.origin, session.pds.did)
-  return <div className="page business-panel form-stack">
-        <div className="grain-receive-card">
-          <div className="grain-receive-qr"><QRCode value={link} size={180} title="收稻米码" /></div>
-          <Avatar name={session.user.nickname || session.user.handle} src={session.user.avatar?.url} />
-          <strong>{session.user.nickname || session.user.handle}</strong>
-          <span className="muted">@{session.user.handle}</span>
-        </div>
-        <p>请对方扫描收稻米码，核对一下账号后送稻米。</p>
-        <a href={link} style={{ overflowWrap: 'anywhere' }}>{link}</a>
-        <div className="form-actions"><CopyButton key={link} text={link} /></div>
-      </div>
+  return <ReceiveGrainCard link={link} title="收稻米码" instructions="请对方扫描收稻米码，核对一下账号后送稻米。">
+    <Avatar name={session.user.nickname || session.user.handle} src={session.user.avatar?.url} />
+    <strong>{session.user.nickname || session.user.handle}</strong>
+    <span className="muted">@{session.user.handle}</span>
+  </ReceiveGrainCard>
 }
 
 /** 不带 nodeId 是个人送稻米;带上就是节点管理员从节点账户发放 */
@@ -80,6 +74,50 @@ function GrainBalance({ token, nodeId }: { token: string; nodeId?: string }) {
     return () => { active = false }
   }, [token, nodeId])
   return <p className="muted">{nodeId ? '节点' : '个人'}稻米 · 可用 <strong>{balance ?? '—'}</strong></p>
+}
+
+function FollowedRecipientPicker({ session, disabled, onSelect }: { session: RiceSession; disabled: boolean; onSelect: (did: string) => void }) {
+  const [profiles, setProfiles] = useState<Awaited<ReturnType<typeof getSocialConnections>>['profiles']>([])
+  const [cursor, setCursor] = useState<string>()
+  const [loaded, setLoaded] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const pending = useRef(false)
+
+  const load = async () => {
+    if (pending.current) return
+    pending.current = true
+    setBusy(true)
+    setError('')
+    try {
+      const page = await getSocialConnections({ data: {
+        actor: session.pds.did, kind: 'following', accessJwt: session.pds.access_jwt, cursor,
+      } })
+      setProfiles((previous) => [...new Map([...previous, ...page.profiles].map((profile) => [profile.did, profile])).values()])
+      setCursor(page.cursor)
+      setLoaded(true)
+    } catch {
+      setError('关注列表加载失败，请重试。')
+    } finally {
+      pending.current = false
+      setBusy(false)
+    }
+  }
+
+  return <div className="form-stack">
+    <label className="native-field">从我关注的人中选择
+      <select value="" disabled={disabled || !profiles.length} onChange={(event) => {
+        if (event.target.value) onSelect(event.target.value)
+      }}>
+        <option value="">{busy ? '正在加载关注列表…' : loaded && !profiles.length ? '没有可选的关注对象' : '选择关注对象'}</option>
+        {profiles.map((profile) => <option key={profile.did} value={profile.did}>
+          {profile.displayName ? `${profile.displayName}（@${profile.handle}）` : `@${profile.handle}`}
+        </option>)}
+      </select>
+    </label>
+    {error && <p className="inline-error" role="alert">{error}</p>}
+    {(!loaded || cursor) && <Button label={error ? '重试加载关注列表' : loaded ? '加载更多关注对象' : '加载关注列表'} variant="secondary" isLoading={busy} isDisabled={disabled || busy} clickAction={load} />}
+  </div>
 }
 
 function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: string; nodeId?: string }) {
@@ -191,6 +229,10 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
           <TextInput label="送给谁" value={identifier} onChange={changeIdentifier} onBlur={() => autoCheck(identifier)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) autoCheck(identifier) }} description="填写手机号、邮箱、用户名、昵称或 DID。" isDisabled={busy || confirming } width="100%" />
           <IconButton label="扫一扫" icon={<ScanLine size={22} />} variant="ghost" isDisabled={busy || confirming } onClick={openScan} />
         </div>
+        {!confirming && <FollowedRecipientPicker key={session.pds.did} session={session} disabled={busy} onSelect={(did) => {
+          changeIdentifier(did)
+          autoCheck(did)
+        }} />}
         {candidates.length > 0 && !confirming && <p className="muted">找到 {candidates.length} 位伙伴，点选要送的人：</p>}
         {candidates.length > 0 && !confirming && <div className="people-list grain-recipient-candidates" role="listbox" aria-label="选择送给谁">{candidates.map((user) => <button type="button" role="option" aria-selected={false} className="person-row search-person-row" key={user.id} disabled={busy} onClick={() => pick(user)}>
           <UserIdentity user={user} detail={<small>{user.did}</small>} />
@@ -201,7 +243,7 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
         <TextInput label="留言" value={memo} onChange={setMemo} isDisabled={busy || confirming } width="100%" isOptional />
         {!confirming && <div className="form-actions"><Button label="下一步" variant="primary" isLoading={busy} isDisabled={busy || !identifier.trim() || !amount || !!amountError} clickAction={run} /></div>}
       </>}
-    {confirming && recipient && !receipt && <DetailDialog title="确认送稻米" className="post-dialog business-dialog compose-close-dialog" onClose={cancelConfirmation}>
+    {confirming && recipient && !receipt && <DetailDialog title="确认送稻米" className="post-dialog business-dialog compose-close-dialog grain-send-confirmation" onClose={cancelConfirmation}>
       <div className="business-panel form-stack">
         <section><Avatar name={recipient.nickname || recipient.handle} src={recipient.avatar?.url} /><strong>{recipient.nickname || recipient.handle}</strong><p>@{recipient.handle}</p><p>{nodeId ? `确认从节点账户发放 ${amount} 稻米？` : `确认送出 ${amount} 稻米？`}</p></section>
         {error && <p className="inline-error" role="alert">{error}</p>}

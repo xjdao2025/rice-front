@@ -13,7 +13,7 @@ vi.mock('react', async (original) => ({ ...await original<typeof import('react')
   return [mock.values[index], (value: unknown) => { mock.values[index] = value }]
 } }))
 
-import { NodeListRow } from './NodesPanel'
+import { NodeListRow } from './NodeListRow'
 
 afterEach(() => vi.unstubAllGlobals())
 

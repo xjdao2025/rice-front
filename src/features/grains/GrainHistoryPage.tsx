@@ -1,3 +1,4 @@
+import '~/styles/grain-history.css'
 import { LoginLink } from '../session/LoginLink'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { integerInputError } from '~/lib/integer-input'
@@ -57,7 +58,11 @@ function WalletEntryRow({ entry, userId, nodeId }: { entry: WalletEntry; userId:
     <summary>
       <span className="grain-transfer-copy">
         <strong>{labels[entry.kind]}</strong>
-        {(party || node) && <span>{node?.name || party?.nickname || party?.handle}</span>}
+        {node?.id
+          ? <Link className="grain-transfer-party" to="/nodes/$nodeId" params={{ nodeId: node.id }}>{node.name}</Link>
+          : party?.handle
+            ? <Link className="grain-transfer-party" to="/profile/$actor" params={{ actor: party.handle }}>{party.nickname || party.handle}</Link>
+            : (node?.name || party?.nickname) && <span>{node?.name || party?.nickname}</span>}
         {entry.memo?.trim() && <span className="grain-transfer-memo">附言：{entry.memo}</span>}
         <time>{formatTimestamp(entry.inserted_at)}</time>
       </span>

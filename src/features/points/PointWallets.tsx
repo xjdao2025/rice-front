@@ -19,11 +19,11 @@ export function PointWallets({ token }: { token: string }) {
   }, [token, attempt])
 
   return <section className="grain-card" aria-labelledby="point-wallet-heading">
-    <h2 id="point-wallet-heading">我的积分</h2>
+    <h2 id="point-wallet-heading">其他积分</h2>
     {failed ? <p role="alert">无法加载积分余额。 <button type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1) }}>重试</button></p>
       : !wallets ? <p role="status">正在加载积分余额…</p>
-      : wallets.length === 0 ? <p>你还没有积分钱包。</p>
-      : <ul className="point-wallet-list">{wallets.map((wallet) => <li key={wallet.point_id}>
+      : wallets.filter(w => !w.is_rice).length === 0 ? <p>暂无其他积分，日常收付款使用上方稻米账户。</p>
+      : <ul className="point-wallet-list">{wallets.filter(w => !w.is_rice).map((wallet) => <li key={wallet.point_id}>
         <header><strong>{wallet.name}</strong><Button label="积分记录" variant="ghost" href={wallet.is_rice ? '/me/grains' : `/me/points/${wallet.point_id}`}>积分记录 →</Button></header>{wallet.status !== 'active' || wallet.wallet_status !== 'active' ? '（未启用）' : ''}
         <div className="grain-balance-row">
           <strong>{(BigInt(wallet.available) + BigInt(wallet.held)).toLocaleString('zh-CN')}</strong>

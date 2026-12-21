@@ -18,7 +18,7 @@ export function PaymentAppsPage() {
 
 function PaymentAppsContent({ token, handle }: { token: string; handle: string }) {
   const [apps, setApps] = useState<PaymentApp[]>([])
-  const [wallets, setWallets] = useState<PointWallet[]>([])
+  const [wallets, setWallets] = useState<Pick<PointWallet, 'point_id' | 'name' | 'is_rice'>[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [name, setName] = useState('')
@@ -33,9 +33,14 @@ function PaymentAppsContent({ token, handle }: { token: string; handle: string }
     setLoading(true); setError('')
     void Promise.all([listPaymentApps({ data: { token } }), getPointWallets({ data: { token } })]).then(([registered, owned]) => {
       if (!active) return
-      const available = owned.filter(w => w.status === 'active' && w.wallet_status === 'active')
-      setApps(registered); setWallets(available)
-      setPointId(current => available.some(w => w.point_id === current) ? current : available[0]?.point_id ?? '')
+      const available = owned.filter(w => w.status === 'active' && w.wallet_status === 'active').sort((a, b) => Number(b.is_rice) - Number(a.is_rice))
+      const riceId = registered.rice_point_id
+      const options: Pick<PointWallet, 'point_id' | 'name' | 'is_rice'>[] = [...available]
+      if (riceId && !owned.some(wallet => wallet.point_id === riceId)) {
+        options.unshift({ point_id: riceId, name: '稻米（首次注册时开通默认钱包）', is_rice: true })
+      }
+      setApps(registered.data); setWallets(options)
+      setPointId(current => options.some(w => w.point_id === current) ? current : options[0]?.point_id ?? '')
     }).catch(e => { if (active) setError(errorMessage(e, '无法加载应用，请重试。')) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
@@ -71,6 +76,7 @@ function PaymentAppsContent({ token, handle }: { token: string; handle: string }
           {wallets.map(wallet => <option key={wallet.point_id} value={wallet.point_id}>{wallet.name}</option>)}
         </select>
       </label>
+      {!loading && !error && !wallets.length && <p role="status">当前没有可用于收款的积分，请联系管理员确认稻米或默认钱包是否已启用。</p>}
       <TextInput label="HTTPS 返回地址" value={returnUrl} onChange={setReturnUrl} isDisabled={busy || loading} width="100%" />
       <p className="muted">付款后由用户返回此地址，商户服务端查单后交付。</p>
       <Button label={busy ? '正在注册…' : '注册应用'} variant="primary" isDisabled={busy || loading || !pointId || !name.trim() || name.trim().length > 255 || returnUrl.trim().length > 2048 || !validUrl} clickAction={register} />

@@ -68,6 +68,7 @@ export function ProfilePage({ initialData = null, initialError = '' }: { initial
     </section>
     <PointWallets key={session.token} token={session.token} />
     <nav className="profile-menu" aria-label="个人中心功能">{([
+      ['/me/accounts', '积分账户管理', '创建钱包、修改名称与设置默认账户'],
       ['/developer/payments', '积分支付应用', '注册收款应用与管理支付密钥'],
       ['/developer/oauth', 'OAuth 应用管理', '管理登录回调、权限与应用密钥'],
       ['/me/identity', '节点身份', '我在各节点的身份'],

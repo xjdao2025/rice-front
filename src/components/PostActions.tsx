@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { Heart, MessageCircle, PackageCheck, Repeat2, Trash2, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { clearCachedFeed, deletePost, hideDeletedPost, loadCachedThread, ownedInteractionUri, toggleLike, toggleRepost } from '~/features/feed/api'
+import { clearCachedFeed, deletePost, hideDeletedPost, ownedInteractionUri, toggleLike, toggleRepost } from '~/features/feed/api'
 import { postCategory, postFieldValues } from '~/features/feed/tags'
 import type { PostView, RiceSession } from '~/lib/models'
 import { useStoredSession } from '~/features/session/session'
@@ -40,31 +40,12 @@ function SessionPostActions({ post, commentCount, onOpenComments, commentAction,
   const [pending, setPending] = useState<'like' | 'repost' | 'delete' | null>(null)
   const [error, setError] = useState('')
   const category = postCategory(post.record)
-  const actions = useRef<HTMLDivElement>(null)
-  const [resolvedCount, setResolvedCount] = useState<{ uri: string; direct: number; total: number } | null>(null)
-  const needsCount = category === 'post' && !onOpenComments && !commentAction && commentCount === undefined && post.replyCount > 0
-  const exactCount = commentCount ?? (needsCount
-    ? resolvedCount?.uri === post.uri && resolvedCount.direct === post.replyCount ? resolvedCount.total : undefined
-    : !onOpenComments && post.replyCount === 0 ? 0 : undefined)
-  const commentLabel = exactCount === undefined ? '评论' : `${exactCount} 条评论`
+  const visibleCommentCount = commentCount ?? (onOpenComments ? undefined : post.replyCount)
+  const commentLabel = visibleCommentCount === undefined ? '评论' : `${visibleCommentCount} 条评论`
   const fields = postFieldValues(post.record.text, category)
   const canDelete = session.pds.did === post.author.did && !post.record.reply
 
   useEffect(() => { setViewer(viewerState(post, session.pds.did)) }, [post, session.pds.did])
-
-  useEffect(() => {
-    if (!needsCount || exactCount !== undefined || !actions.current) return
-    let active = true
-    const observer = new IntersectionObserver((entries) => {
-      if (!active || !entries.some((entry) => entry.isIntersecting)) return
-      observer.disconnect()
-      void loadCachedThread({ uri: post.uri, did: session.pds.did, accessJwt: session.pds.access_jwt }).then((thread) => {
-        if (active) setResolvedCount({ uri: post.uri, direct: post.replyCount, total: thread.replies.length })
-      }).catch(() => { /* Keep the count hidden if the thread cannot be loaded. */ })
-    })
-    observer.observe(actions.current)
-    return () => { active = false; observer.disconnect() }
-  }, [needsCount, exactCount, post.uri, post.replyCount, session])
 
   const run = async (kind: 'like' | 'repost' | 'delete', fallback: string, action: () => Promise<void>) => {
     if (pending) return
@@ -116,7 +97,7 @@ function SessionPostActions({ post, commentCount, onOpenComments, commentAction,
 
   return (
     <>
-      <div ref={actions} className="content-card-actions post-actions" aria-label="帖子互动">
+      <div className="content-card-actions post-actions" aria-label="帖子互动">
         {commentAction === 'hidden' ? null : category === 'activity' ? (
           <span className="post-action special-post-state" aria-label={`${post.replyCount ?? 0} 人参与`}>
             <Users size={18} aria-hidden="true" /> 参与 {post.replyCount ?? 0}
@@ -128,12 +109,12 @@ function SessionPostActions({ post, commentCount, onOpenComments, commentAction,
         ) : onOpenComments ? (
           <Button label={commentAction === 'reply' ? '回复评论' : commentLabel} variant="ghost" size="sm"
             icon={<MessageCircle size={18} aria-hidden="true" />} className="post-action" onClick={onOpenComments}>
-            {commentAction === 'reply' ? '回复' : exactCount ?? '评论'}
+            {commentAction === 'reply' ? '回复' : visibleCommentCount ?? '评论'}
           </Button>
         ) : (
           <Link to="/posts" search={{ uri: post.uri }} hash="reply" className="post-action" aria-label={commentLabel}>
             <MessageCircle size={18} aria-hidden="true" />
-            {exactCount ?? '评论'}
+            {visibleCommentCount ?? '评论'}
           </Link>
         )}
         {category === 'post' ? (

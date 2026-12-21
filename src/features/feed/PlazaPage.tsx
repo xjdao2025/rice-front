@@ -1,6 +1,6 @@
 import { Button } from '@astryxdesign/core/Button'
 import { Carousel, type CarouselHandle } from '@astryxdesign/core/Carousel'
-import { Link } from '@tanstack/react-router'
+import { Await, Link } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -16,6 +16,15 @@ import { PLAZA_TAGS, postCategory, type PlazaTag } from './tags'
 import { errorMessage, mergeBy } from '~/lib/util'
 
 const BANNER_ROTATION_MS = 6_000
+
+function BannerImage({ banner, index }: { banner: Banner; index: number }) {
+  const [useOriginal, setUseOriginal] = useState(false)
+  const sources = useOriginal ? undefined : banner.thumbnails?.map(({ url, width }) => `${url} ${width}w`).join(', ')
+  return <img src={banner.image!.url} srcSet={sources || undefined}
+    sizes={sources ? '(max-width: 699px) calc(100vw - 32px), (max-width: 816px) calc(100vw - 56px), 760px' : undefined}
+    alt={`轮播图 ${index + 1}`} width={720} height={405} fetchPriority={index === 0 ? 'high' : 'auto'}
+    onError={sources ? () => setUseOriginal(true) : undefined} />
+}
 
 function PlazaBanner({ banners }: { banners: Banner[] }) {
   const carousel = useRef<CarouselHandle>(null)
@@ -37,7 +46,7 @@ function PlazaBanner({ banners }: { banners: Banner[] }) {
         if (scroller.clientWidth) setActiveSlide(Math.min(slides.length - 1, Math.round(Math.abs(scroller.scrollLeft) / scroller.clientWidth)))
       }}>
       {slides.map((banner, index) => {
-        const image = <img src={banner.image!.url} alt={`轮播图 ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} />
+        const image = index === activeSlide && <BannerImage key={banner.image!.url} banner={banner} index={index} />
         const href = bannerHref(banner.url)
         return <div className="plaza-banner-slide" key={banner.id}>
           {href ? <a href={href} target={/^https?:\/\//i.test(href) ? '_blank' : undefined} rel="noopener noreferrer" aria-label={`打开第 ${index + 1} 张轮播图的链接`}>{image}</a> : image}
@@ -60,14 +69,14 @@ function PlazaTags() {
   </nav>
 }
 
-export function PlazaPage({ initialFeed, banners, tag }: { initialFeed: PostFeed; banners: Banner[]; tag?: PlazaTag }) {
-  const { session } = useStoredSession()
+export function PlazaPage({ initialFeed, banners, tag }: { initialFeed: PostFeed; banners: Promise<Banner[]>; tag?: PlazaTag }) {
+  const { session, isReady } = useStoredSession()
   const did = session?.pds.did
-  const scopedFeed = useMemo(() => (tag ? null : readCachedFeed(did)) ?? { ...initialFeed, posts: initialFeed.posts.map(({ viewer: _viewer, ...post }) => post) }, [did, initialFeed, tag])
+  const scopedFeed = useMemo(() => (!isReady || tag ? null : readCachedFeed(did)) ?? { ...initialFeed, posts: initialFeed.posts.map(({ viewer: _viewer, ...post }) => post) }, [did, initialFeed, isReady, tag])
   return <PlazaFeed key={`${did ?? 'guest'}:${tag ?? ''}`} initialFeed={scopedFeed} banners={banners} tag={tag} />
 }
 
-function PlazaFeed({ initialFeed, banners, tag }: { initialFeed: PostFeed; banners: Banner[]; tag?: PlazaTag }) {
+function PlazaFeed({ initialFeed, banners, tag }: { initialFeed: PostFeed; banners: Promise<Banner[]>; tag?: PlazaTag }) {
   // 选了标签就看这个标签下的全部帖子（活动、商品分类的也算），不读写首页缓存
   const filter = tag ? { tag } : { category: 'post' as const }
   const [feed, setFeed] = useState(initialFeed)
@@ -151,7 +160,9 @@ function PlazaFeed({ initialFeed, banners, tag }: { initialFeed: PostFeed; banne
 
   return (
     <div className="page plaza-page">
-      <PlazaBanner banners={banners} />
+      <Await promise={banners} fallback={<div className="plaza-banner plaza-banner-slide" aria-hidden="true" />}>
+        {(items) => <PlazaBanner banners={items} />}
+      </Await>
       <PlazaTags />
       {error ? (
         <div className="inline-error" role="alert">
