@@ -9,7 +9,7 @@ import { useStoredSession } from '../session/session'
 import { findTransferRecipients } from '../grains/api'
 import { GrainScannerPage } from '../grains/GrainScannerPage'
 import { formatTimestamp } from '~/lib/format'
-import { errorMessage } from '~/lib/util'
+import { errorMessage, newRequestId } from '~/lib/util'
 import { getPointHistory, getPointWallets, sendPoints, type PointEntry, type PointWallet } from './wallet-api'
 
 export function PointWalletPage() {
@@ -72,7 +72,7 @@ function WalletContent({ token, pointId, mode, initialTo, handle }: { token: str
     sending.current = true
     setLoading(true); setError('')
     const payload = JSON.stringify([to.trim(), amount, note])
-    if (request.current?.payload !== payload) request.current = { payload, id: crypto.randomUUID() }
+    if (request.current?.payload !== payload) request.current = { payload, id: newRequestId() }
     try {
       const result = await sendPoints({ data: { token, pointId, to: to.trim(), amount, note, requestId: request.current.id } })
       setSent(`已送给 @${result.to.handle} ${result.amount} ${wallet?.name ?? '积分'}`)

@@ -13,7 +13,7 @@ import type { CommunityNode } from '../nodes/api'
 import type { RiceSession } from '~/lib/models'
 import { createTask, getTask, getTaskPage, publishTask, updateTask } from './api'
 import type { RiceTask } from './types'
-import { errorMessage } from '~/lib/util'
+import { errorMessage, newRequestId } from '~/lib/util'
 
 const MAX_TASK_CAPACITY = 1000
 
@@ -117,7 +117,7 @@ export function TaskCreatePage({ session, nodes, initialDraft, initialError = ''
     const deadlineError = (status === 'open' || applicationDeadline ? validate(2) : null) ?? (status === 'open' || executionDeadline ? validate(3) : null)
     if (deadlineError) { setError(deadlineError); return false }
     setBusy(true); setError(''); setNotice('')
-    if (!requestId.current) requestId.current = crypto.randomUUID()
+    if (!requestId.current) requestId.current = newRequestId()
     try {
       const attachmentIds = await imageSelection.upload(session.token)
       const fields = { attachmentIds, token: session.token, title, description, organizerContact: organizerContact.trim(), nodeId, fundingSource, requirement, capacity, applicationDeadline: applicationDeadline ? editing && applicationDeadline === originalApplication && initialDraft?.application_deadline ? initialDraft.application_deadline : beijingTimeIso(applicationDeadline) : null, executionDeadline: executionDeadline ? editing && executionDeadline === originalExecution && initialDraft?.execution_deadline ? initialDraft.execution_deadline : beijingTimeIso(executionDeadline) : null, rewardAmount: Number(rewardAmount || 0), clientRequestId: requestId.current }
