@@ -756,3 +756,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .payment-app-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; }
 .payment-app-details dd { margin: 0; overflow-wrap: anywhere; }
 .payment-app-secret { display: block; padding: 12px; border-radius: 8px; background: var(--xj-surface); overflow-wrap: anywhere; user-select: all; }
+
+.grain-send-list { display: grid; gap: 12px; }
+.grain-send-list > div { display: flex; align-items: center; gap: 10px; }
+.grain-send-list span { flex: 1; overflow-wrap: anywhere; }
+.grain-send-list button { background: transparent; border: 0; color: inherit; padding: 10px; cursor: pointer; }

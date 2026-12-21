@@ -68,17 +68,6 @@ export function SendGrainPage({ to, nodeId }: { to?: string; nodeId?: string }) 
   return <SendGrainForm key={JSON.stringify([session.token, to])} session={session} to={to} nodeId={nodeId} />
 }
 
-// 送之前看一眼还剩多少；读不到就只显示「—」，不挡送稻米
-function GrainBalance({ token, nodeId }: { token: string; nodeId?: string }) {
-  const [balance, setBalance] = useState<number | null>(null)
-  useEffect(() => {
-    let active = true
-    void getWalletBalance({ data: { token, nodeId } }).then((wallet) => { if (active) setBalance(wallet.balance) }).catch(() => undefined)
-    return () => { active = false }
-  }, [token, nodeId])
-  return <p className="muted">{nodeId ? '节点' : '个人'}稻米 · 可用 <strong>{balance ?? '—'}</strong></p>
-}
-
 function FollowedRecipientPicker({ session, disabled, onSelect }: { session: RiceSession; disabled: boolean; onSelect: (did: string) => void }) {
   const [profiles, setProfiles] = useState<Awaited<ReturnType<typeof getSocialConnections>>['profiles']>([])
   const [cursor, setCursor] = useState<string>()
@@ -133,6 +122,23 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   const [amount, setAmount] = useState('')
   const [memo, setMemo] = useState('')
   const [recipient, setRecipient] = useState<RicePublicUser | null>(null)
+  const [added, setAdded] = useState<RicePublicUser[]>([])
+  const [sent, setSent] = useState(0)
+  const [started, setStarted] = useState(false)
+  const token = session.token
+  const [balance, setBalance] = useState<number | null>(null)
+  useEffect(() => {
+    let active = true
+    void getWalletBalance({ data: { token, nodeId } }).then((wallet) => { if (active) setBalance(wallet.balance) }).catch(() => undefined)
+    return () => { active = false }
+  }, [token, nodeId])
+  const targets = recipient ? [...added, recipient] : added
+  const total = targets.length * Number(amount)
+  const summary = targets.length + ' 人，每人 ' + amount + ' 稻米，共 ' + total + ' 稻米'
+  const invalidRecipient = (user: RicePublicUser) => {
+    if (!nodeId && (user.id === session.user.id || user.did === session.pds.did)) return '不能送给自己。'
+    if (added.some(item => item.id === user.id)) return '已添加这位伙伴，请勿重复添加。'
+  }
   const [candidates, setCandidates] = useState<RicePublicUser[]>([])
   const [confirming, setConfirming] = useState(false)
   const [receipt, setReceipt] = useState<PersonalTransfer | null>(null)
@@ -156,6 +162,8 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
   // 点选候选人:输入框换成他的 handle,失焦时不再重查
   const pick = (user: RicePublicUser) => {
     lookupVersion.current++
+    const invalid = invalidRecipient(user)
+    if (invalid) { setError(invalid); return }
     autoChecked.current = user.handle
     setIdentifier(user.handle); setRecipient(user); setCandidates([]); setError('')
   }
@@ -175,7 +183,8 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
       if (!users.length) throw new Error('没找到这位伙伴，再核对一下账号。')
       if (!exact) { setRecipient(null); setCandidates(users); return null }
       const [user] = users
-      if (!nodeId && user.did === session.pds.did) throw new Error('不能送给自己。')
+      const invalid = invalidRecipient(user)
+      if (invalid) throw new Error(invalid)
       setRecipient(user)
       return user
     } catch (reason) {
@@ -208,33 +217,84 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
     if (pending.current) return
     setConfirming(false); setError('')
   }
+  const addRecipient = async () => {
+    if (!current() || pending.current || !identifier.trim()) return
+    pending.current = true
+    setBusy(true)
+    try {
+      const user = recipient ?? await lookup(identifier)
+      if (user && current()) {
+        setAdded([...added, user])
+        changeIdentifier('')
+      }
+    } finally { pending.current = false; if (current()) setBusy(false) }
+  }
   const run = async () => {
-    if (!current() || pending.current || !identifier.trim() || !amount || amountError) return
+    if (!current() || pending.current || (!identifier.trim() && !added.length) || !amount || amountError) return
     pending.current = true; setBusy(true); setError('')
     try {
-      if (!confirming) {
-        const user = recipient ?? await lookup(identifier)
-        if (user && current()) setConfirming(true)
-      } else {
-        const clientRequestId = requestIdFor(requestIds.current, `${recipient!.id}:${amount}:${memo.trim()}`)
-        const result = await sendPersonalGrains({ data: { token: session.token, to: recipient!.id, amount: Number(amount), memo, clientRequestId, nodeId } })
-        if (current()) { window.dispatchEvent(new Event('rice-changed')); setReceipt(result) }
+      if (!confirming && !started) {
+        const user = identifier.trim() ? recipient ?? await lookup(identifier) : null
+        if (!current() || (identifier.trim() && !user)) return
+        const count = added.length + (user ? 1 : 0)
+        const cost = count * Number(amount)
+        if (!Number.isSafeInteger(cost)) { setError('总金额过大。'); return }
+        if (count > 1) {
+          const wallet = await getWalletBalance({ data: { token } })
+          if (!current()) return
+          setBalance(wallet.balance)
+          if (wallet.balance < cost) { setError('余额不足，还差 ' + (cost - wallet.balance) + ' 稻米。'); return }
+        }
+        setConfirming(true)
+        return
+      }
+      if (targets.length > 1) { setStarted(true); setConfirming(false) }
+      for (let i = sent; i < targets.length && current(); i++) {
+        const to = targets[i].id
+        const clientRequestId = requestIdFor(requestIds.current, `${to}:${amount}:${memo.trim()}`)
+        const result = await sendPersonalGrains({ data: { token, to, amount: Number(amount), memo, clientRequestId, nodeId } })
+        if (!current()) return
+        window.dispatchEvent(new Event('rice-changed'))
+        setSent(i + 1)
+        if (i === targets.length - 1) setReceipt(result)
       }
     } catch (reason) {
-      if (current()) setError(confirming ? sendErrorMessage(reason, '送稻米失败。') : errorMessage(reason, '送稻米失败。'))
+      if (current()) setError(confirming || started ? sendErrorMessage(reason, '送稻米失败。') : errorMessage(reason, '送稻米失败。'))
     } finally { pending.current = false; if (current()) setBusy(false) }
   }
   if (scanning) return <GrainScannerPage onRead={receiveCode}
     onNodeRead={nodeId ? undefined : (target) => {
       void navigate({ to: '/nodes/$nodeId/fund', params: { nodeId: target }, replace: true })
     }} />
+  const list = <div className="grain-send-list">{targets.map((user, index) =>
+    <div key={user.id}><Avatar name={user.nickname || user.handle} src={user.avatar?.url} />
+      <span>{user.nickname || user.handle} · @{user.handle}</span>
+      {started && <strong>{index < sent ? '已送出' : index === sent ? (busy ? '发送中' : '待核对') : '未发送'}</strong>}
+    </div>)}</div>
+  if (started) return <div className="page business-panel form-stack">
+    <strong role="status">{receipt ? '已全部送出' : '已送出 ' + sent + ' / ' + targets.length + ' 笔'}</strong>
+    <p>{summary}</p>{list}
+    {error && <p className="inline-error" role="alert">{error} 请先核对记录，原页重试会跳过已成功的收款人。刷新或离开会丢失进度。</p>}
+    {!busy && !receipt && <Button label="重试并继续" variant="primary" clickAction={run} />}
+    {!busy && <Link to="/me/grains">查看稻米记录</Link>}
+  </div>
   return <div className="page business-panel form-stack">
       {receipt ? <><strong role="status">{nodeId ? '已发放给 @' : '已送给 @'}{receipt.to.handle} {receipt.amount} 稻米</strong>{nodeId ? <Link to="/nodes/$nodeId/grains" params={{ nodeId }}>查看节点稻米记录</Link> : <Link to="/me/grains">查看稻米记录</Link>}<div className="form-actions"><Button label="完成" variant="primary" onClick={() => void (nodeId ? navigate({ to: '/nodes/$nodeId/grains', params: { nodeId } }) : navigate({ to: '/me/grains' }))} /></div></> : <>
-        <GrainBalance token={session.token} nodeId={nodeId} />
+        <p className="muted">{nodeId ? '节点' : '个人'}稻米 · 可用 <strong>{balance ?? '—'}</strong></p>
+        {!!added.length && <div className="grain-send-list">
+          <strong>已添加 {added.length} 人</strong>
+          {added.map(user => <div key={user.id}>
+            <Avatar name={user.nickname || user.handle} src={user.avatar?.url} />
+            <span>{user.nickname || user.handle} · @{user.handle}</span>
+            <button type="button" disabled={busy || confirming} aria-label={'移除 @' + user.handle}
+              onClick={() => { setAdded(added.filter(item => item.id !== user.id)); setError(''); autoChecked.current = '' }}>移除</button>
+          </div>)}
+        </div>}
         <div className="grain-recipient-field">
           <TextInput label="送给谁" value={identifier} onChange={changeIdentifier} onBlur={() => autoCheck(identifier)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) autoCheck(identifier) }} description="填写手机号、邮箱、用户名、昵称或 DID。" isDisabled={busy || confirming } width="100%" />
           <IconButton label="扫一扫" icon={<ScanLine size={22} />} variant="ghost" isDisabled={busy || confirming } onClick={openScan} />
         </div>
+        {!nodeId && !confirming && <Button label="添加下一位收款人" variant="secondary" isDisabled={busy || !identifier.trim()} clickAction={addRecipient} />}
         {!confirming && <FollowedRecipientPicker key={session.pds.did} session={session} disabled={busy} onSelect={(did) => {
           changeIdentifier(did)
           autoCheck(did)
@@ -245,13 +305,17 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
         </button>)}</div>}
         {recipient && !confirming && <div role="status">送给：<strong>{recipient.nickname || recipient.handle}</strong>（@{recipient.handle}）</div>}
         {!confirming && error && <p className="inline-error" role="alert">{error}</p>}
-        <TextInput label="送多少稻米" value={amount} onChange={setAmount} status={amountError ? { type: 'error', message: amountError } : undefined} isDisabled={busy || confirming } width="100%" />
+        <TextInput label={added.length ? '每人送多少稻米' : '送多少稻米'} value={amount} onChange={setAmount} status={amountError ? { type: 'error', message: amountError } : undefined} isDisabled={busy || confirming } width="100%" />
+        {targets.length > 1 && amount && !amountError && <strong>{summary}</strong>}
         <TextInput label="留言" value={memo} onChange={setMemo} isDisabled={busy || confirming } width="100%" isOptional />
-        {!confirming && <div className="form-actions"><Button label="下一步" variant="primary" isLoading={busy} isDisabled={busy || !identifier.trim() || !amount || !!amountError} clickAction={run} /></div>}
+        {!confirming && <div className="form-actions"><Button label="下一步" variant="primary" isLoading={busy} isDisabled={busy || (!identifier.trim() && !added.length) || !amount || !!amountError} clickAction={run} /></div>}
       </>}
-    {confirming && recipient && !receipt && <DetailDialog title="确认送稻米" className="post-dialog business-dialog compose-close-dialog grain-send-confirmation" onClose={cancelConfirmation}>
+    {confirming && targets.length > 0 && !receipt && <DetailDialog title="确认送稻米" className="post-dialog business-dialog compose-close-dialog grain-send-confirmation" onClose={cancelConfirmation}>
       <div className="business-panel form-stack">
-        <section><Avatar name={recipient.nickname || recipient.handle} src={recipient.avatar?.url} /><strong>{recipient.nickname || recipient.handle}</strong><p>@{recipient.handle}</p><p>{nodeId ? `确认从节点账户发放 ${amount} 稻米？` : `确认送出 ${amount} 稻米？`}</p></section>
+        {targets.length > 1 ? <>
+          <strong>{summary}</strong>{list}
+          <p>将逐笔送出，遇到错误时暂停。发送期间请勿刷新或离开页面。</p>
+        </> : <section><Avatar name={targets[0].nickname || targets[0].handle} src={targets[0].avatar?.url} /><strong>{targets[0].nickname || targets[0].handle}</strong><p>@{targets[0].handle}</p><p>{nodeId ? `确认从节点账户发放 ${amount} 稻米？` : `确认送出 ${amount} 稻米？`}</p></section>}
         {error && <p className="inline-error" role="alert">{error}</p>}
         <div className="form-actions">
           <Button label="返回修改" variant="secondary" isDisabled={busy} onClick={cancelConfirmation} />
