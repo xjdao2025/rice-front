@@ -8,6 +8,7 @@ import { pdsPost } from '~/lib/pds'
 import { isPdsSession, isRiceSession, isSessionUser } from './session-data'
 
 export type AuthOptions = {
+  email_otp_enabled?: boolean
   semi_enabled: boolean
   verification_mode: 'live' | 'log'
   registration_channels: Array<'sms' | 'email'>
@@ -53,6 +54,18 @@ export async function requestPdsSessionRefresh(pds: RiceSession['pds']) {
   }
   if (!isPdsSession(refreshed) || refreshed.did !== pds.did) throw new Error('登录状态刷新失败，请重新登录。')
   return refreshed
+}
+
+export const loginEmailRice = createServerFn({ method: 'POST' })
+  .validator(object({ email: text(255, 1), code: text(6, 6) }))
+  .handler(({ data }) => requestEmailLogin(data))
+
+export async function requestEmailLogin(data: { email: string; code: string }) {
+  const session = await backendData<RiceSession>('/api/session/email', {
+    method: 'POST', json: { email: data.email.trim().toLowerCase(), code: data.code },
+  })
+  if (!isRiceSession(session)) throw new Error('登录信息返回异常，请稍后重试。')
+  return session
 }
 
 export const loginRice = createServerFn({ method: 'POST' })

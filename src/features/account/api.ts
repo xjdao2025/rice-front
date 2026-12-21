@@ -8,7 +8,7 @@ import { withAvatars } from '../social/api'
 import { isRiceSession } from '../session/session-data'
 
 export type VerificationChannel = 'sms' | 'email'
-export type VerificationPurpose = 'register' | 'reset_password' | 'modify_phone' | 'modify_email' | 'delete_account'
+export type VerificationPurpose = 'login' | 'register' | 'reset_password' | 'modify_phone' | 'modify_email' | 'delete_account'
 
 type ContactInput = { channel: VerificationChannel; phone?: string; phoneRegion?: string; email?: string }
 
@@ -17,10 +17,11 @@ const contactBody = (data: ContactInput) => data.channel === 'sms'
   : { email: data.email?.trim().toLowerCase() }
 
 export const sendVerificationCode = createServerFn({ method: 'POST' })
-  .validator(object({ ...contactFields, purpose: oneOf(['register', 'reset_password', 'modify_phone', 'modify_email', 'delete_account']) }))
+  .validator(object({ ...contactFields, purpose: oneOf(['login', 'register', 'reset_password', 'modify_phone', 'modify_email', 'delete_account']) }))
   .handler(({ data }) => requestVerificationCode(data))
 
 export async function requestVerificationCode(data: ContactInput & { purpose: VerificationPurpose }) {
+  if (data.purpose === 'login' && data.channel !== 'email') throw new Error('验证码登录仅支持邮箱')
   return fetchWithTimeout(`${BACKEND_BASE}/api/verification_codes`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { requestCurrentUser, requestLogout, requestPdsSessionRefresh, requestSemiSession } from './api'
+import { requestVerificationCode } from '../account/api'
+import { requestEmailLogin, requestCurrentUser, requestLogout, requestPdsSessionRefresh, requestSemiSession } from './api'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -114,4 +115,26 @@ describe('Semi handoff', () => {
     await expect(requestSemiSession('../wrong')).rejects.toThrow('登录凭证无效')
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
+})
+
+it('submits the email and leading-zero OTP without a password and checks the session identity', async () => {
+  const user = { id: '1', did: 'did:example:otp', handle: 'otp.test' }
+  const pds = { ...user, service: 'http://pds', access_jwt: 'access', refresh_jwt: 'refresh' }
+  const data = { user, pds, token: 'token' }
+  const fetchMock = vi.fn().mockResolvedValueOnce(Response.json({ data }))
+    .mockResolvedValueOnce(Response.json({ data: { ...data, pds: { ...pds, did: 'other' } } }))
+  vi.stubGlobal('fetch', fetchMock)
+  const input = { email: ' OTP@example.com ', code: '001234' }
+  await expect(requestEmailLogin(input)).resolves.toEqual(data)
+  expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/session\/email$/)
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ email: 'otp@example.com', code: '001234' })
+  await expect(requestEmailLogin(input)).rejects.toThrow('登录信息返回异常')
+})
+
+it('rejects SMS login codes before making a request', async () => {
+  const fetchMock = vi.fn()
+  vi.stubGlobal('fetch', fetchMock)
+  await expect(requestVerificationCode({ channel: 'sms', purpose: 'login', phone: '13800000000' }))
+    .rejects.toThrow('仅支持邮箱')
+  expect(fetchMock).not.toHaveBeenCalled()
 })
