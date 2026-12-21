@@ -46,3 +46,5 @@ XIANGJIAN_BACKEND_URL=http://gateway pnpm start
 浏览器仍需通过**同一站点**访问 `/auth/semi/`、`/api/attachments`、`/img/`（rice 的帖子图片/头像缩略图）和 `/bsky/img/`；生产网关须将它们转到对应服务。其余 Rice/PDS/AppView 请求由前端服务端函数转发到 `XIANGJIAN_BACKEND_URL`。若历史图片 URL 指向内部 AppView，可用逗号分隔的 `XIANGJIAN_APPVIEW_IMAGE_ORIGINS` 指定允许改写为同源 `/bsky/img/` 的 origin；无此需求时留空。
 
 部署前运行上面的测试和构建，并核对网关、会话恢复、帖子与任务/活动的读取和写入。测试通过只证明本仓库的代码检查通过，不代表线上业务流程已经验收。
+
+生产入口使用 `srvx --prod --host 0.0.0.0 --port <端口> scripts/server.mjs`。不要再传 `-s ../client`，以免绕过静态资源中间件。仅为带哈希的 JS 和 CSS 设置一年不可变缓存，HTML、接口、未命中文件沿用原处理方式。

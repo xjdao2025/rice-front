@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 19007",
-    "start": "srvx --prod --host 0.0.0.0 --port 3000 -s ../client dist/server/server.js",
+    "start": "srvx --prod --host 0.0.0.0 --port 3000 scripts/server.mjs",
     "start:docker": "pnpm start",
-    "build": "vite build && tsc --noEmit",
+    "build": "vite build && tsc --noEmit && node scripts/precompress.mjs",
     "test": "vitest run"
   },
   "dependencies": {
