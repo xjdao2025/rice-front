@@ -5,9 +5,9 @@ import { Avatar } from '~/components/Avatar'
 import { errorMessage } from '~/lib/util'
 import { LoginLink } from '../session/LoginLink'
 import { useStoredSession } from '../session/session'
-import { applyToNode, type CommunityNode } from './api'
+import { applyToNode, type DirectoryNode } from './api'
 
-export function NodeListRow({ node }: { node: CommunityNode }) {
+export function NodeListRow({ node }: { node: DirectoryNode }) {
   const { session } = useStoredSession()
   const navigate = useNavigate()
   const [submitted, setSubmitted] = useState<{ token: string; applicationId: string } | null>(null)

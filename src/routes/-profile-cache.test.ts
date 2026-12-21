@@ -6,7 +6,7 @@ const state = vi.hoisted(() => ({ session: null as RiceSession | null }))
 const api = vi.hoisted(() => ({ user: vi.fn(), wallet: vi.fn(), nodes: vi.fn(), write: vi.fn() }))
 vi.mock('~/features/session/session', () => ({ readStoredSession: () => state.session, writeStoredSession: api.write }))
 vi.mock('~/features/session/api', () => ({ getCurrentUser: api.user }))
-vi.mock('~/features/grains/api', () => ({ getWallet: api.wallet }))
+vi.mock('~/features/grains/api', () => ({ getWalletSummary: api.wallet }))
 vi.mock('~/features/nodes/api', () => ({ getNodes: api.nodes }))
 vi.mock('~/features/profile/ProfilePage', () => ({ ProfilePage: () => null }))
 

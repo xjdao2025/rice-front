@@ -1,3 +1,4 @@
+import { shareRead } from '~/lib/inflight'
 import { createServerFn } from '@tanstack/react-start'
 
 import { BACKEND_BASE, backend, backendData, fetchWithTimeout, isSessionAuthError, readJson, RequestError } from '~/lib/http'
@@ -110,9 +111,12 @@ export async function requestCurrentUser(token: string): Promise<RiceUser | null
   }
 }
 
-export const getCurrentUser = createServerFn({ method: 'POST' })
+const fetchCurrentUser = createServerFn({ method: 'POST' })
   .validator(credential)
   .handler(({ data: token }) => requestCurrentUser(token))
+
+const currentUser = shareRead(token => fetchCurrentUser({ data: token }))
+export const getCurrentUser = ({ data }: { data: string }) => currentUser(data)
 
 export const refreshPdsSession = createServerFn({ method: 'POST' })
   .validator((pds: unknown) => {

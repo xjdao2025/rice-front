@@ -11,17 +11,17 @@ import { useTimeBoundary } from '~/components/useTimeBoundary'
 import { publicAttachmentUrl } from '~/lib/attachments'
 import { formatTimestamp } from '~/lib/format'
 import type { RiceAttachment } from '~/lib/models'
-import { getNodes, type CommunityNode } from '../nodes/api'
+import { getDirectory, type DirectoryNode } from '../nodes/api'
 import { LoginLink } from '../session/LoginLink'
 import { readStoredSession, useStoredSession } from '../session/session'
-import { getAnnouncement, getAnnouncements, getFoundation, getGovernanceBody, getGrainGrants, getProposal, getProposals, voteOnProposal, type Announcement, type Foundation, type Proposal, type ProposalStatus, type VoteChoice } from './api'
+import { getAnnouncement, getAnnouncements, getFoundation, getGovernanceBody, getGrainGrants, getProposal, getProposals, voteOnProposal, type Announcement, type Foundation, type GovernancePage, type Proposal, type ProposalStatus, type VoteChoice } from './api'
 import { ProposalComments } from './ProposalComments'
 import { useGovernanceList } from './useGovernanceList'
 import { errorMessage } from '~/lib/util'
 
 const statusLabels = { open: '进行中', passed: '已通过', rejected: '未通过' }
 
-export function AlliancePanel({ proposalStatus, onProposalStatusChange }: { proposalStatus?: ProposalStatus; onProposalStatusChange: (status?: ProposalStatus) => void }) {
+export function AlliancePanel({ initialProposals, proposalStatus, onProposalStatusChange }: { initialProposals?: GovernancePage<Proposal> | null; proposalStatus?: ProposalStatus; onProposalStatusChange: (status?: ProposalStatus) => void }) {
   const [foundation, setFoundation] = useState<Foundation | null>(null)
   const [totalGranted, setTotalGranted] = useState<number | null>(null)
   const [error, setError] = useState('')
@@ -46,18 +46,18 @@ export function AlliancePanel({ proposalStatus, onProposalStatusChange }: { prop
     </section>
     <Announcements />
     <NodePreview />
-    <Proposals status={proposalStatus} onStatusChange={onProposalStatusChange} />
+    <Proposals initial={initialProposals} status={proposalStatus} onStatusChange={onProposalStatusChange} />
   </div>
 }
 
 function NodePreview() {
-  const [nodes, setNodes] = useState<CommunityNode[] | null>(null)
+  const [nodes, setNodes] = useState<DirectoryNode[] | null>(null)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
   useEffect(() => {
     let active = true
     setError('')
-    void getNodes({ data: {} }).then((value) => { if (active) setNodes(value) }).catch((e: Error) => { if (active) setError(e.message) })
+    void getDirectory().then((value) => { if (active) setNodes(value) }).catch((e: Error) => { if (active) setError(e.message) })
     return () => { active = false }
   }, [revision])
   return <section aria-label="节点"><div className="business-heading"><h2>节点</h2><Link to="/alliance/nodes" aria-label="查看全部节点">更多</Link></div>
@@ -79,10 +79,9 @@ function Announcements() {
   </section>
 }
 
-function Proposals({ status, onStatusChange }: { status?: ProposalStatus; onStatusChange: (status?: ProposalStatus) => void }) {
-  const { session } = useStoredSession()
-  const token = session?.token
-  const list = useGovernanceList(`${token}:${status}`, (before) => getProposals({ data: { token, status, before } }))
+function Proposals({ initial, status, onStatusChange }: { initial?: GovernancePage<Proposal> | null; status?: ProposalStatus; onStatusChange: (status?: ProposalStatus) => void }) {
+  // Voting and viewer-specific data are fetched by the detail page only.
+  const list = useGovernanceList(`proposals:${status}`, (before) => getProposals({ data: { status, before } }), '加载失败。', initial)
   return <section aria-label="提案"><h2>提案</h2>
     <div className="filter-buttons" role="group" aria-label="提案状态">{([[undefined, '全部'], ['open', '进行中'], ['passed', '通过'], ['rejected', '未通过']] as const).map(([value, label]) => <Button key={label} label={label} variant="ghost" className={status === value ? 'active' : undefined} aria-pressed={status === value} onClick={() => onStatusChange(value)} />)}</div>
     {list.error && <p className="inline-error" role="alert">{list.error}</p>}
@@ -92,7 +91,7 @@ function Proposals({ status, onStatusChange }: { status?: ProposalStatus; onStat
       <Link to="/alliance/proposals/$id" params={{ id: proposal.id }} className="business-card-body"><h2>{proposal.title}</h2><VoteResults proposal={proposal} /></Link>
     </article>)}</div>
     {list.page && !list.page.data.length && <p className="muted">暂无{status ? statusLabels[status] : ''}提案。</p>}
-    {list.page?.meta.next_cursor && <AutoLoadMore key={`${token}:${status}`} cursor={list.page.meta.next_cursor} loading={list.loading} failed={!!list.error} onLoadMore={list.more} />}
+    {list.page?.meta.next_cursor && <AutoLoadMore key={status} cursor={list.page.meta.next_cursor} loading={list.loading} failed={!!list.error} onLoadMore={list.more} />}
   </section>
 }
 

@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { brotliDecompressSync, gunzipSync } from 'node:zlib'
-import { immutableAssets, precompress } from './assets.mjs'
+import { immutableAssets, precompress, compressPublicHtml } from './assets.mjs'
 
 it('caches only hashed static bundles and negotiates compression', async () => {
   const root = mkdtempSync(join(tmpdir(), 'rice-assets-'))
@@ -32,4 +32,16 @@ it('caches only hashed static bundles and negotiates compression', async () => {
     expect(result.headers.get('vary')).toBe('Accept-Encoding')
     expect(decode(Buffer.from(await result.arrayBuffer())).toString()).toBe('hello')
   }
+})
+
+it('streams compressed public HTML only, preserving no-store and private responses', async () => {
+  const html = () => new Response('public list', { headers: { 'Content-Type': 'text/html', 'Cache-Control': 'no-store' } })
+  const load = (path, next = html) => compressPublicHtml(new Request('https://example.test' + path, { headers: { 'Accept-Encoding': 'gzip, br' } }), next)
+  const page = await load('/alliance/nodes')
+  expect(page.headers.get('cache-control')).toBe('no-store')
+  expect(gunzipSync(Buffer.from(await page.arrayBuffer())).toString()).toBe('public list')
+  for (const path of ['/me', '/api/wallet', '/login']) expect((await load(path)).headers.has('content-encoding')).toBe(false)
+  const privateResponse = html()
+  privateResponse.headers.set('Set-Cookie', 'example=1')
+  expect(await load('/', () => privateResponse)).toBe(privateResponse)
 })

@@ -38,7 +38,7 @@ import type { RiceTask } from '../tasks/types'
 import { GrainHistoryPage } from '../grains/GrainHistoryPage'
 
 const user = { id: 'member', did: 'did:example:member', handle: 'member.test', nickname: '当前用户', bio: '个人简介', avatar: null } as RiceUser
-const initialData: ProfileInitialData = { accountId: user.id, sessionToken: 'token', user, wallet: { balance: 123, frozen: 7, earned: 140, entries: [] } }
+const initialData: ProfileInitialData = { accountId: user.id, sessionToken: 'token', user, wallet: { balance: 123, frozen: 7, earned: 140 } }
 beforeEach(() => {
   vi.clearAllMocks()
   state.logout.mockResolvedValue({ riceRevoked: true, pdsRevoked: true })

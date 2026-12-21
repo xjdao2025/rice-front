@@ -8,19 +8,20 @@ import { ConfirmDialog } from '~/components/ConfirmDialog'
 import { formatTimestamp } from '~/lib/format'
 import { NodeListRow } from './NodeListRow'
 import { useStoredSession } from '../session/session'
-import { getNode, getNodes, reviewNodeApplication, updateNodeMemberRole, type CommunityNode, type NodeMine } from './api'
+import { getNode, getNodes, reviewNodeApplication, updateNodeMemberRole, type CommunityNode, type DirectoryNode, type NodeMine } from './api'
 import { errorMessage } from '~/lib/util'
 
-export function NodesPanel({ identity = false }: { identity?: boolean }) {
+export function NodesPanel({ identity = false, initial }: { initial?: DirectoryNode[] | null; identity?: boolean }) {
   const { session, isReady } = useStoredSession()
   const owner = session?.user.id ?? 'guest'
-  const [data, setData] = useState<{ owner: string; nodes: CommunityNode[] } | null>(null)
+  const [data, setData] = useState<{ owner: string; nodes: DirectoryNode[] } | null>(null)
   const [filter, setFilter] = useState<NodeMine | undefined>(identity ? 'identity' : undefined)
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initial)
   const [version, setVersion] = useState(0)
+  const usePublic = !!initial && !identity && !session && !filter && !search && !version
   useEffect(() => { const refresh = () => setVersion((v) => v + 1); window.addEventListener('rice-changed', refresh); return () => window.removeEventListener('rice-changed', refresh) }, [])
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(query), 250)
@@ -28,13 +29,14 @@ export function NodesPanel({ identity = false }: { identity?: boolean }) {
   }, [query])
   useEffect(() => {
     if (!isReady) return
+    if (usePublic) { setLoading(false); setError(''); return }
     let active = true
     setLoading(true); setError('')
     void getNodes({ data: { token: session?.token, mine: filter, q: search } }).then((nodes) => { if (active) setData({ owner, nodes }) })
       .catch((e) => { if (active) setError(e.message) }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [isReady, owner, session?.token, filter, search, version])
-  const nodes = data?.owner === owner ? data.nodes : null
+  }, [isReady, owner, session?.token, filter, search, version, usePublic])
+  const nodes = usePublic ? initial : data?.owner === owner ? data.nodes : null
   return <div className="page business-panel list-panel" aria-busy={loading || query !== search}>
     {!identity && <><input className="business-search" aria-label="搜索节点" placeholder="搜索节点" value={query} onChange={(e) => setQuery(e.target.value)} /><div className="filter-buttons">{([[undefined, '全部节点'], ['joined', '已加入'], ['pending', '申请中']] as const).map(([value, label]) => <Button key={label} label={label} variant="ghost" className={filter === value ? 'active' : undefined} aria-pressed={filter === value} onClick={() => setFilter(value)} />)}</div></>}
     {error && <p className="inline-error" role="alert">{error}</p>}{!nodes && !error && <LoadingState label="正在加载节点…" />}

@@ -13,7 +13,7 @@ import type { RicePublicUser, RiceSession } from '~/lib/models'
 import { readStoredSession, useStoredSession } from '../session/session'
 import { getSocialConnections } from '../social/api'
 import { LoginLink } from '../session/LoginLink'
-import { findTransferRecipients, getWallet, sendPersonalGrains, type PersonalTransfer, type TransferRecipients } from './api'
+import { findTransferRecipients, getWalletBalance, sendPersonalGrains, type PersonalTransfer, type TransferRecipients } from './api'
 import { GrainScannerPage } from './GrainScannerPage'
 import { errorMessage, requestIdFor, sendErrorMessage } from '~/lib/util'
 
@@ -73,7 +73,7 @@ function GrainBalance({ token, nodeId }: { token: string; nodeId?: string }) {
   const [balance, setBalance] = useState<number | null>(null)
   useEffect(() => {
     let active = true
-    void getWallet({ data: { token, nodeId } }).then((wallet) => { if (active) setBalance(wallet.balance) }).catch(() => undefined)
+    void getWalletBalance({ data: { token, nodeId } }).then((wallet) => { if (active) setBalance(wallet.balance) }).catch(() => undefined)
     return () => { active = false }
   }, [token, nodeId])
   return <p className="muted">{nodeId ? '节点' : '个人'}稻米 · 可用 <strong>{balance ?? '—'}</strong></p>

@@ -14,6 +14,18 @@ export type CommunityNode = {
   members?: Array<{ user: RicePublicUser; role: 'admin' | 'member' }>; applications?: NodeApplication[]
 }
 export type NodeMine = 'joined' | 'pending' | 'managed' | 'identity'
+export type DirectoryNode = Pick<CommunityNode, 'id' | 'name' | 'role' | 'my_application'> & {
+  logo: { url: string } | null; owner: { id: string } | null
+}
+
+// Keep descriptions, balances and account-specific permissions out of the SSR payload.
+export const getDirectory = createServerFn({ method: 'GET' }).handler(async (): Promise<DirectoryNode[]> =>
+  (await backendData<CommunityNode[]>('/api/nodes')).map(({ id, name, logo, owner }) => ({
+    id, name, logo: logo ? { url: logo.url } : null, owner: owner ? { id: owner.id } : null,
+    role: null, my_application: null,
+  })),
+)
+
 export const getNodes = createServerFn({ method: 'POST' })
   .validator(object({ token: optional(credential), q: optional(text(256)), mine: optional(oneOf(['joined', 'pending', 'managed', 'identity'])) }))
   .handler(async ({ data }) => backendData<CommunityNode[]>(`/api/nodes?${searchParams({ q: data.q, mine: data.mine })}`, { token: data.token }))
