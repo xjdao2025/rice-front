@@ -16,3 +16,12 @@ describe('shared avatar', () => {
     expect(html).not.toContain('avatar-initial')
   })
 })
+
+it('lazy loads sized node logos and leaves external URLs untouched', () => {
+  const src = '/api/attachments/3mtlulvokj5r5'
+  const html = renderToStaticMarkup(<Avatar name="node" src={src} />)
+  expect(html).toContain(src + '/preview/96.webp')
+  expect(html).toContain('loading="lazy"')
+  expect(renderToStaticMarkup(<Avatar name="node" size="large" src={src} />)).toContain(src + '/preview/192.webp')
+  expect(renderToStaticMarkup(<Avatar name="node" src={'https://example.org' + src} />)).not.toContain('/preview/')
+})

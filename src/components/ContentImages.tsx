@@ -1,3 +1,4 @@
+import { imagePreview } from '~/lib/previews'
 import { Button } from '@astryxdesign/core/Button'
 import { Grid } from '@astryxdesign/core/Grid'
 import { IconButton } from '@astryxdesign/core/IconButton'
@@ -9,23 +10,27 @@ import '~/styles/images.css'
 
 type PreviewImage = { src: string; alt: string; fullsize?: string }
 
-function ContentImage({ src, alt, loading, canRetry = false }: PreviewImage & { loading?: 'lazy'; canRetry?: boolean }) {
+function ContentImage({ src, alt, loading, columns, canRetry = false }: PreviewImage & { loading?: 'lazy'; columns?: 1 | 2 | 3; canRetry?: boolean }) {
+  const [original, setOriginal] = useState(false)
+  const preview = columns && !original ? imagePreview(src, columns) : null
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   if (failed) return <span className="content-image-failure" role="status">
     <span>图片暂时无法加载</span>
     {canRetry && <Button label="重试" variant="secondary" onClick={() => { setFailed(false); setAttempt(attempt + 1) }} />}
   </span>
-  return <img key={attempt} src={src} alt={alt} loading={loading} onError={() => setFailed(true)} />
+  return <img key={attempt} {...(preview ?? { src })} alt={alt} loading={loading} decoding="async"
+    onError={() => preview ? setOriginal(true) : setFailed(true)} />
 }
 
 export function ImageGroup({ images, className = '' }: { images: PreviewImage[]; className?: string }) {
   const [selected, setSelected] = useState<number | null>(null)
   const opener = useRef<HTMLButtonElement>(null)
   if (!images.length) return null
+  const columns = images.length === 1 ? 1 : images.length === 2 || images.length === 4 ? 2 : 3
   return <>
-    <Grid columns={images.length === 4 ? 2 : Math.min(images.length, 3)} className={`content-image-group ${className}`} aria-label="图片">
-      {images.map((image, index) => <button type="button" className="content-image-thumbnail" key={`${image.src}:${index}`} aria-label={`查看第 ${index + 1} 张图片${image.alt ? `：${image.alt}` : ''}`} onClick={(event) => { opener.current = event.currentTarget; setSelected(index) }}><ContentImage {...image} loading="lazy" /></button>)}
+    <Grid columns={columns} className={`content-image-group ${className}`} aria-label="图片">
+      {images.map((image, index) => <button type="button" className="content-image-thumbnail" key={`${image.src}:${index}`} aria-label={`查看第 ${index + 1} 张图片${image.alt ? `：${image.alt}` : ''}`} onClick={(event) => { opener.current = event.currentTarget; setSelected(index) }}><ContentImage {...image} columns={columns} loading="lazy" /></button>)}
     </Grid>
     {selected !== null && <ImageViewer images={images} initialIndex={selected} opener={opener.current} onClose={() => setSelected(null)} />}
   </>
