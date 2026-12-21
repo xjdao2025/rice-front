@@ -214,18 +214,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let revision = 0
     const sync = async () => {
       const currentRevision = ++revision
-      const stored = readStoredSession()
+      const raw = readStoredValue()
+      const stored = isRiceSession(raw) ? raw : null
+      const credentials = !stored && hasSessionCredentials(raw) ? raw : null
       setTemporary(temporaryValue(STORAGE_KEY))
       setSession(stored)
-      setIsReady(true)
+      setIsReady(!credentials)
       setRecoveryError('')
       if (stored) return
-      const credentials = readStoredCredentials()
       if (!credentials) {
-        if (readStoredValue() !== null) setRecoveryError('登录信息不完整，请重新登录。')
+        if (raw !== null) setRecoveryError('登录信息不完整，请重新登录。')
         return
       }
-      setIsReady(false)
       try {
         const updated = await refreshStoredUser(credentials, getCurrentUser, () => active && currentRevision === revision)
         if (!active || currentRevision !== revision) return

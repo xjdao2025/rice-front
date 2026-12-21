@@ -1,3 +1,4 @@
+import '~/styles/notifications.css'
 import { Button } from '@astryxdesign/core/Button'
 import { useNavigate } from '@tanstack/react-router'
 import { Bell, ChevronRight } from 'lucide-react'

@@ -43,3 +43,20 @@ export function immutableAssets(directory, compressed) {
     })
   }
 }
+
+// Public SSR documents grow with list size. Preserve streaming and never cache the HTML here.
+export async function compressPublicHtml(request, next) {
+  const response = await next()
+  const pathname = new URL(request.url).pathname
+  if (request.method !== 'GET' || !['/', '/alliance', '/alliance/nodes'].includes(pathname)
+    || response.status !== 200 || !response.body || response.headers.has('content-encoding')
+    || response.headers.has('set-cookie') || !response.headers.get('content-type')?.startsWith('text/html')) return response
+
+  const headers = new Headers(response.headers)
+  headers.append('Vary', 'Accept-Encoding')
+  const gzip = request.headers.get('accept-encoding')?.split(',').some(item => item.trim().toLowerCase() === 'gzip')
+  if (!gzip) return new Response(response.body, { headers })
+  headers.delete('Content-Length')
+  headers.set('Content-Encoding', 'gzip')
+  return new Response(response.body.pipeThrough(new CompressionStream('gzip')), { headers })
+}

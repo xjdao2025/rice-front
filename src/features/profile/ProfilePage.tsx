@@ -5,12 +5,12 @@ import { useState } from 'react'
 import { Avatar } from '~/components/Avatar'
 import type { RiceUser } from '~/lib/models'
 import { logoutStoredSession, useStoredSession } from '../session/session'
-import type { RiceWallet } from '../grains/api'
+import type { WalletSummary } from '../grains/api'
 import { PersonalGrainActions } from '../grains/PersonalGrainActions'
 import { PointWallets } from '../points/PointWallets'
 export type ProfileInitialData = {
-  accountId: string; sessionToken: string; user: RiceUser; wallet: RiceWallet
-  communities?: Array<{ id: string; name: string; wallet: RiceWallet | null; error?: string }>
+  accountId: string; sessionToken: string; user: RiceUser; wallet: WalletSummary
+  communities?: Array<{ id: string; name: string; wallet: WalletSummary | null; error?: string }>
   communityError?: string
 }
 

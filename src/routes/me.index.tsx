@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { ProfilePage, type ProfileInitialData } from '~/features/profile/ProfilePage'
 import { getCurrentUser } from '~/features/session/api'
 import { readStoredSession, writeStoredSession } from '~/features/session/session'
-import { getWallet } from '~/features/grains/api'
+import { getWalletSummary } from '~/features/grains/api'
 import { getNodes } from '~/features/nodes/api'
 import { errorMessage } from '~/lib/util'
 import { isStoredSession } from './-loaders'
@@ -31,7 +31,7 @@ export const Route = createFileRoute('/me/')({
       .then(async (nodes) => ({
         communities: await Promise.all(nodes.filter((node) => node.role === 'admin').map(async ({ id, name }) => {
           try {
-            const wallet = await getWallet({ data: { token, nodeId: id } })
+            const wallet = await getWalletSummary({ data: { token, nodeId: id } })
             return { id, name, wallet }
           } catch {
             return { id, name, wallet: null, error: '节点稻米暂时无法加载，请稍后重试。' }
@@ -44,7 +44,7 @@ export const Route = createFileRoute('/me/')({
         if (user === null && isCurrentSession()) writeStoredSession(null)
         return user
       })
-      const [user, wallet, communities] = await Promise.all([userRequest, getWallet({ data: { token } }), communitiesRequest])
+      const [user, wallet, communities] = await Promise.all([userRequest, getWalletSummary({ data: { token } }), communitiesRequest])
       if (!isCurrentSession() || !user) return empty
       // 会话里的用户是登录时存的；资料（含从 AT 补的头像）有变就同步，收稻米页等直接读会话的地方才跟得上
       const stored = readStoredSession()

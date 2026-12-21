@@ -7,6 +7,17 @@ import { credential, id, integer, object, optional, text } from '~/lib/validatio
 
 export type WalletEntry = { id: string; kind: 'reserved' | 'refunded' | 'grant' | 'gift' | 'reward' | 'task_reward' | 'event_fee' | 'community_fund'; amount: number; memo?: string | null; subject_uri: string | null; inserted_at: string; from_user: Pick<RicePublicUser, 'id' | 'nickname' | 'handle'> | null; to_user: Pick<RicePublicUser, 'id' | 'nickname' | 'handle'> | null; from_node?: { id: string; name: string } | null; to_node?: { id: string; name: string } | null }
 export type RiceWallet = { balance: number; frozen: number; earned: number; entries: WalletEntry[]; next_cursor?: string | null }
+export type WalletSummary = Pick<RiceWallet, 'balance' | 'frozen' | 'earned'>
+const walletOwner = { token: credential, nodeId: optional(id) }
+export function walletPath(nodeId?: string) {
+  return nodeId ? `/api/nodes/${encodeURIComponent(nodeId)}/wallet` : '/api/wallet'
+}
+export const getWalletSummary = createServerFn({ method: 'POST' })
+  .validator(object(walletOwner))
+  .handler(({ data }) => backendData<WalletSummary>(walletPath(data.nodeId) + '?view=summary', { token: data.token }))
+export const getWalletBalance = createServerFn({ method: 'POST' })
+  .validator(object(walletOwner))
+  .handler(({ data }) => backendData<Pick<WalletSummary, 'balance' | 'frozen'>>(walletPath(data.nodeId) + '?view=balance', { token: data.token }))
 export const getWallet = createServerFn({ method: 'POST' })
   .validator(object({ token: credential, before: optional(id), nodeId: optional(id) }))
   .handler(async ({ data }) => backendData<RiceWallet>(`/api/${data.nodeId ? `nodes/${encodeURIComponent(data.nodeId)}/wallet` : 'wallet'}${data.before ? `?before=${encodeURIComponent(data.before)}` : ''}`, { token: data.token }))

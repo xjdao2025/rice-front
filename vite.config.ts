@@ -24,9 +24,11 @@ export default defineConfig({
       build: {
         rollupOptions: {
           output: {
-            experimentalMinChunkSize: 12_000,
+            experimentalMinChunkSize: 8_000,
             // Keep the optional QR decoder out of shared UI chunks.
             manualChunks(id) {
+              if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-runtime'
+              if (id.includes('/@astryxdesign/core/locales/')) return 'ui-locales'
               if (id.endsWith('/qr-scanner-worker.min.js')) return 'qr-scanner-worker'
             },
           },
