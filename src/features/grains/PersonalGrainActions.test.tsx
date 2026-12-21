@@ -4,12 +4,12 @@ import type { RiceSession } from '~/lib/models'
 import { defaultParseSearch } from '@tanstack/react-router'
 
 const mock = vi.hoisted(() => ({
-  recipient: vi.fn(), send: vi.fn(), session: null as RiceSession | null,
+  balance: vi.fn(), recipient: vi.fn(), send: vi.fn(), session: null as RiceSession | null,
   stored: null as RiceSession | null, values: [] as unknown[], index: 0,
   parent: [] as unknown[], child: [] as unknown[], key: '', scanning: false, nodeId: undefined as string | undefined,
   navigate: vi.fn(),
 }))
-vi.mock('./api', () => ({ findTransferRecipients: mock.recipient, sendPersonalGrains: mock.send }))
+vi.mock('./api', () => ({ getWalletBalance: mock.balance, findTransferRecipients: mock.recipient, sendPersonalGrains: mock.send }))
 vi.mock('../session/session', () => ({ useStoredSession: () => ({ session: mock.session }), readStoredSession: () => mock.stored }))
 vi.mock('@tanstack/react-router', async (original) => ({
   ...await original<typeof import('@tanstack/react-router')>(), Link: () => null,
@@ -82,6 +82,7 @@ async function confirmRecipient(identifier = '@bob.example') {
 
 beforeEach(() => {
   mock.session = session; mock.stored = session
+  mock.balance.mockResolvedValue({ balance: 100 })
   mock.recipient.mockResolvedValue(found)
   mock.nodeId = undefined
   mock.navigate.mockImplementation(async ({ to }: { to: string }) => { mock.scanning = to.endsWith('/scan') })
@@ -353,4 +354,39 @@ it('routes external personal and node codes through login with a fixed payment d
   expect(NodeFundPage({ nodeId: '3mxwcsq3fwdhg' }).props).toMatchObject({
     to: '/login', search: { returnTo: '/nodes/3mxwcsq3fwdhg/fund' }, replace: true,
   })
+})
+
+it('deduplicates recipients by account and checks the total before confirmation', async () => {
+  change('送给谁', 'bob')
+  await action('添加下一位收款人')()
+  change('送给谁', recipient.did)
+  await action('添加下一位收款人')()
+  expect(render().find(node => node.props.role === 'alert')?.props.children).toContain('重复添加')
+  change('送给谁', 'other')
+  mock.recipient.mockResolvedValueOnce({ exact: true, users: [{ ...recipient, id: 'other', handle: 'other', did: 'did:other' }] })
+  change('每人送多少稻米', '60')
+  await action('下一步')()
+  expect(confirmation()).toBeUndefined()
+  expect(render().find(node => node.props.role === 'alert')?.props.children).toContain('还差 20')
+  expect(mock.send).not.toHaveBeenCalled()
+})
+
+it('sends equal amounts and resumes only the unconfirmed payments with stable ids', async () => {
+  change('送给谁', 'bob')
+  await action('添加下一位收款人')()
+  change('送给谁', 'other')
+  mock.recipient.mockResolvedValueOnce({ exact: true, users: [{ ...recipient, id: 'other', handle: 'other', did: 'did:other' }] })
+  await action('添加下一位收款人')()
+  change('每人送多少稻米', '12')
+  await action('下一步')()
+  expect(confirmation()).toBeDefined()
+  expect(mock.send).not.toHaveBeenCalled()
+  mock.send.mockResolvedValueOnce(receipt).mockRejectedValueOnce(new Error('timeout')).mockResolvedValueOnce(receipt)
+  await action('确认送出')()
+  await action('重试并继续')()
+  const calls = mock.send.mock.calls.map(([input]) => input.data)
+  expect(calls.map(data => [data.to, data.amount])).toEqual([['bob-id', 12], ['other', 12], ['other', 12]])
+  expect(calls[0].clientRequestId).not.toBe(calls[1].clientRequestId)
+  expect(calls[1].clientRequestId).toBe(calls[2].clientRequestId)
+  expect(field('重试并继续')).toBeUndefined()
 })
