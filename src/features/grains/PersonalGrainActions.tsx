@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { IconButton } from '@astryxdesign/core/IconButton'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useMatch, useNavigate } from '@tanstack/react-router'
+import { Link, Navigate, useMatch, useNavigate } from '@tanstack/react-router'
 import { ReceiveGrainCard } from './ReceiveGrainCard'
 import { QrCode, ScanLine, Send } from 'lucide-react'
 import { DetailDialog } from '~/components/DetailDialog'
@@ -61,8 +61,11 @@ export function ReceiveGrainPage() {
 /** 不带 nodeId 是个人送稻米;带上就是节点管理员从节点账户发放 */
 export function SendGrainPage({ to, nodeId }: { to?: string; nodeId?: string }) {
   const { session } = useStoredSession()
+  if (!session && to && !nodeId) {
+    return <Navigate to="/login" search={{ returnTo: `/me/grains/send?to=${encodeURIComponent(to)}` }} replace />
+  }
   if (!session) return <LoginLink className="primary-link">登录后送稻米</LoginLink>
-  return <SendGrainForm key={session.token} session={session} to={to} nodeId={nodeId} />
+  return <SendGrainForm key={JSON.stringify([session.token, to])} session={session} to={to} nodeId={nodeId} />
 }
 
 // 送之前看一眼还剩多少；读不到就只显示「—」，不挡送稻米
@@ -221,7 +224,10 @@ function SendGrainForm({ session, to, nodeId }: { session: RiceSession; to?: str
       if (current()) setError(confirming ? sendErrorMessage(reason, '送稻米失败。') : errorMessage(reason, '送稻米失败。'))
     } finally { pending.current = false; if (current()) setBusy(false) }
   }
-  if (scanning) return <GrainScannerPage onRead={receiveCode} />
+  if (scanning) return <GrainScannerPage onRead={receiveCode}
+    onNodeRead={nodeId ? undefined : (target) => {
+      void navigate({ to: '/nodes/$nodeId/fund', params: { nodeId: target }, replace: true })
+    }} />
   return <div className="page business-panel form-stack">
       {receipt ? <><strong role="status">{nodeId ? '已发放给 @' : '已送给 @'}{receipt.to.handle} {receipt.amount} 稻米</strong>{nodeId ? <Link to="/nodes/$nodeId/grains" params={{ nodeId }}>查看节点稻米记录</Link> : <Link to="/me/grains">查看稻米记录</Link>}<div className="form-actions"><Button label="完成" variant="primary" onClick={() => void (nodeId ? navigate({ to: '/nodes/$nodeId/grains', params: { nodeId } }) : navigate({ to: '/me/grains' }))} /></div></> : <>
         <GrainBalance token={session.token} nodeId={nodeId} />

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, Navigate } from '@tanstack/react-router'
 import { ReceiveGrainCard } from './ReceiveGrainCard'
 import { Avatar } from '~/components/Avatar'
 import { LoadingState } from '~/components/LoadingState'
 import { errorMessage } from '~/lib/util'
 import { useStoredSession } from '../session/session'
-import { LoginLink } from '../session/LoginLink'
 import { getNode, type CommunityNode } from '../nodes/api'
 import { CommunityFunding } from './GrainHistoryPage'
 
@@ -43,15 +42,19 @@ export function NodeReceiveGrainPage({ nodeId }: { nodeId: string }) {
 /** 扫节点收稻米码打开的页面:把自己的稻米转入节点 */
 export function NodeFundPage({ nodeId }: { nodeId: string }) {
   const { session } = useStoredSession()
-  const { node, error } = useNode(nodeId, session?.token)
+  if (!session) return <Navigate to="/login" search={{ returnTo: nodeFundLink('', nodeId) }} replace />
+  return <SignedInNodeFund key={nodeId} nodeId={nodeId} token={session.token} />
+}
+
+function SignedInNodeFund({ nodeId, token }: { nodeId: string; token: string }) {
+  const { node, error } = useNode(nodeId, token)
   const [funded, setFunded] = useState<number | null>(null)
-  if (!session) return <div className="page"><LoginLink className="primary-link">登录后向节点转入稻米</LoginLink></div>
   if (error) return <div className="page"><p className="inline-error" role="alert">{error}</p></div>
   if (!node) return <LoadingState label="正在加载节点…" className="page loading-line" />
   return <div className="page business-panel form-stack">
     <div className="grain-receive-card"><NodeCard node={node} /></div>
     {funded === null
-      ? <CommunityFunding nodeId={nodeId} token={session.token} startOpen onFunded={setFunded} />
+      ? <CommunityFunding nodeId={nodeId} token={token} startOpen onFunded={setFunded} />
       : <><strong role="status">已向「{node.name}」转入 {funded} 稻米</strong><Link to="/me/grains">查看我的稻米记录</Link></>}
   </div>
 }

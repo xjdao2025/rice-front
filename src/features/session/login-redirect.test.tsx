@@ -65,3 +65,12 @@ it.each([undefined, 'https://other.test', '//other.test', '/\\other.test', '/\n/
     expect(loginReturnTo(value)).toBe('/')
   },
 )
+
+it.each(['/nodes/3mxwcsq3fwdhg/fund', '/me/grains/send?to=did%3Aplc%3Aalice'])(
+  'returns to the scanned payment destination after login: %s', async destination => {
+    renderToStaticMarkup(<LoginPage returnTo={destination} />)
+    await state.submit!()
+    expect(state.saveSession).toHaveBeenCalledOnce()
+    expect(state.navigate).toHaveBeenCalledWith({ href: destination, replace: true })
+  },
+)
