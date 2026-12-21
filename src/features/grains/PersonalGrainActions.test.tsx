@@ -38,6 +38,7 @@ vi.mock('react', async (original) => ({
   },
 }))
 
+import { NodeFundPage } from './NodeGrainPages'
 import { grainReceiveLink, PersonalGrainActions, ReceiveGrainPage, SendGrainPage } from './PersonalGrainActions'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Route } from '~/routes/profile.$actor.index'
@@ -326,4 +327,30 @@ it('个人稻米账户上还是送稻米和接收稻米', () => {
   expect(html).toContain('/me/grains/send')
   expect(html).toContain('/me/grains/receive')
   expect(html).not.toContain('发放稻米')
+})
+
+it('opens node funding from personal scan without submitting a transfer', () => {
+  ;(field('扫一扫')!.onClick as () => void)()
+  const scanner = render().find((node) => typeof node.props.onRead === 'function')!
+  ;(scanner.props.onNodeRead as (id: string) => void)('3mxwcsq3fwdhg')
+  expect(mock.navigate).toHaveBeenLastCalledWith({
+    to: '/nodes/$nodeId/fund', params: { nodeId: '3mxwcsq3fwdhg' }, replace: true,
+  })
+  expect(mock.send).not.toHaveBeenCalled()
+  expect(mock.recipient).not.toHaveBeenCalled()
+})
+
+it('routes external personal and node codes through login with a fixed payment destination', () => {
+  mock.session = null
+  const beforeLoad = Route.options.beforeLoad as unknown as (input: { params: { actor: string }; search: { send: string } }) => void
+  const to = 'did:plc:bob'
+  expect(() => beforeLoad({ params: { actor: to }, search: { send: '1' } })).toThrow(
+    expect.objectContaining({ options: expect.objectContaining({ to: '/me/grains/send', search: { to } }) }),
+  )
+  expect(SendGrainPage({ to }).props).toMatchObject({
+    to: '/login', search: { returnTo: '/me/grains/send?to=did%3Aplc%3Abob' }, replace: true,
+  })
+  expect(NodeFundPage({ nodeId: '3mxwcsq3fwdhg' }).props).toMatchObject({
+    to: '/login', search: { returnTo: '/nodes/3mxwcsq3fwdhg/fund' }, replace: true,
+  })
 })
