@@ -5,7 +5,7 @@ import { backend, backendData, isSessionAuthError, searchParams } from '~/lib/ht
 import type { PdsImage, PostCategory, PostFeed, PostImage, PostThread, PostView, RicePublicUser, RiceSession } from '~/lib/models'
 import { appviewImageUrl, createPdsRecord, deleteOwnRecord, MAX_POST_IMAGE_BYTES, MAX_POST_IMAGES, MAX_POST_TEXT_LENGTH, newPostRecordKey, pdsGet, thumbUrl, POST_IMAGE_TYPES, uploadPdsImage, xrpcGet } from '~/lib/pds'
 
-import { hasPostTag, postCategory } from './tags'
+import { hasPostTag, postCategory, postRecordTags, postTagFacets } from './tags'
 import { array, credential, id, integer, object, oneOf, optional, text } from '~/lib/validation'
 
 const pdsAuth = { did: id, accessJwt: credential }
@@ -404,8 +404,13 @@ export async function createTextPostRecord(data: TextPostInput) {
   if (!['post', 'activity', 'product'].includes(data.category)) throw new Error('内容分类无效')
 
   const createdAt = data.createdAt
+  // 话题的字节偏移按 trim 之后的正文算，否则行首空白会让所有 byteStart 整体错位
+  const facets = postTagFacets(text)
+  const tags = postRecordTags(text)
   const record = {
     $type: 'app.bsky.feed.post', text, langs: ['zh'], xjdaoCategory: data.category, createdAt,
+    ...(facets.length ? { facets } : {}),
+    ...(tags.length ? { tags } : {}),
     ...(data.place ? { xjdaoPlace: data.place } : {}),
     ...(images.length ? { embed: postImageEmbed(images) } : {}),
   }

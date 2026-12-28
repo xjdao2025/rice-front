@@ -826,3 +826,106 @@ describe('viewer interaction isolation', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })
+
+describe('post tag facets', () => {
+  /** 发一条帖子，拿回实际写进 PDS 的 record。 */
+  const publish = async (text: string) => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ uri: post.uri, cid: 'created' })))
+    vi.stubGlobal('fetch', fetchMock)
+    await createTextPostRecord({ did: 'did:example', accessJwt: 'pds-token', text, category: 'post', rkey: 'recordkey', createdAt: post.indexedAt })
+    return JSON.parse(fetchMock.mock.calls[0][1].body).record as {
+      text: string
+      facets?: Array<{ index: { byteStart: number; byteEnd: number }; features: Array<{ $type: string; tag: string }> }>
+      tags?: string[]
+    }
+  }
+  const spans = (record: { facets?: Array<{ index: { byteStart: number; byteEnd: number } }> }) =>
+    (record.facets ?? []).map((facet) => [facet.index.byteStart, facet.index.byteEnd])
+
+  it('按 UTF-8 字节写中文话题', async () => {
+    const record = await publish('去插秧 #活动')
+    expect(record.facets).toEqual([{ index: { byteStart: 10, byteEnd: 17 }, features: [{ $type: 'app.bsky.richtext.facet#tag', tag: '活动' }] }])
+    expect(record.tags).toEqual(['活动'])
+  })
+
+  it('emoji 算 4 个字节', async () => {
+    expect(spans(await publish('😀 出发 #活动'))).toEqual([[12, 19]])
+  })
+
+  it('多个话题各写一条 facet，tags 三项', async () => {
+    const record = await publish('#活动 #谢谢 #乡建日报')
+    // 乡建日报 4 个字 12 字节，所以第三条是 16..29（策划案 §5.2 写的 16/23 是字数算错）
+    expect(spans(record)).toEqual([[0, 7], [8, 15], [16, 29]])
+    expect(record.tags).toEqual(['活动', '谢谢', '乡建日报'])
+  })
+
+  it('换行算 1 个字节', async () => {
+    expect(spans(await publish('收工了\n#活动'))).toEqual([[10, 17]])
+  })
+
+  it('后跟标点时只包住话题本身', async () => {
+    const record = await publish('#活动，今天很累')
+    expect(spans(record)).toEqual([[0, 7]])
+    const { byteStart, byteEnd } = (record.facets ?? [])[0].index
+    expect(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(record.text).subarray(byteStart, byteEnd))).toBe('#活动')
+  })
+
+  it('`#` 后跟空格不算话题，record 里两个键都不写', async () => {
+    const record = await publish('# ，活动')
+    expect(record).not.toHaveProperty('facets')
+    expect(record).not.toHaveProperty('tags')
+  })
+
+  it('URL 里的 `#` 不算话题', async () => {
+    const record = await publish('见 https://a.b/c#d')
+    expect(record).not.toHaveProperty('facets')
+    expect(record).not.toHaveProperty('tags')
+  })
+
+  it('没有话题的纯文字帖与改动前一致，两个键都不写', async () => {
+    const record = await publish('今天插秧，来了八个人。')
+    expect(record.text).toBe('今天插秧，来了八个人。')
+    expect(record).not.toHaveProperty('facets')
+    expect(record).not.toHaveProperty('tags')
+  })
+
+  it('重复话题保留两个位置，tags 去重', async () => {
+    const record = await publish('#活动 #活动')
+    expect(spans(record)).toEqual([[0, 7], [8, 15]])
+    expect(record.tags).toEqual(['活动'])
+  })
+
+  it('大小写原样保留，tags 按小写去重', async () => {
+    const record = await publish('#Rural #rural')
+    expect(record.facets?.map((facet) => facet.features[0].tag)).toEqual(['Rural', 'rural'])
+    expect(record.tags).toEqual(['Rural'])
+  })
+
+  it('孤立代理项时整条放弃，不抛错', async () => {
+    const record = await publish('a\uD800#活动')
+    expect(record.facets ?? []).toEqual([])
+    expect(record.tags ?? []).toEqual([])
+  })
+
+  it('单个话题超过 64 码点时跳过，接近上限的照常写', async () => {
+    const tooLong = await publish(`#${'活'.repeat(65)}`)
+    expect(tooLong.facets ?? []).toEqual([])
+    expect(tooLong.tags ?? []).toEqual([])
+    expect(spans(await publish(`#${'活'.repeat(60)}`))).toEqual([[0, 181]])
+  })
+
+  it('每条 facet 按字节回切都对得上 `#` + tag', async () => {
+    const samples = ['去插秧 #活动', '😀 出发 #活动', '#活动 #谢谢 #乡建日报', '收工了\n#活动', '#活动，今天很累', '#活动 #活动', '#Rural #rural', `#${'活'.repeat(60)}`]
+    const decoder = new TextDecoder('utf-8', { fatal: true })
+    for (const sample of samples) {
+      const record = await publish(sample)
+      const raw = Buffer.from(record.text, 'utf-8')
+      expect(record.facets?.length).toBeGreaterThan(0)
+      for (const facet of record.facets ?? []) {
+        const { byteStart, byteEnd } = facet.index
+        expect(byteEnd).toBeLessThanOrEqual(raw.length)
+        expect(decoder.decode(raw.subarray(byteStart, byteEnd))).toBe(`#${facet.features[0].tag}`)
+      }
+    }
+  })
+})
