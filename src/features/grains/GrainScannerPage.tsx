@@ -34,7 +34,7 @@ export function grainCodeRecipient(value: string, origin: string) {
   return recipient
 }
 
-export function GrainScannerPage({ onRead, onNodeRead, parseCode, assetName = '稻米' }: { onRead: (recipient: string) => void; onNodeRead?: (nodeId: string) => void; parseCode?: (value: string, origin: string) => string; assetName?: string }) {
+export function GrainScannerPage({ onRead, onNodeRead, parseCode, checkin = false, assetName = '稻米' }: { onRead: (recipient: string) => void; onNodeRead?: (nodeId: string) => void; checkin?: boolean; parseCode?: (value: string, origin: string) => string; assetName?: string }) {
   const video = useRef<HTMLVideoElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const active = useRef(true)
@@ -59,7 +59,7 @@ export function GrainScannerPage({ onRead, onNodeRead, parseCode, assetName = '�
       active.current = false
       onRead(recipient)
     } catch {
-      setError(`已读到二维码，请使用${onNodeRead ? '个人或节点' : ''}接收${assetName}码。`)
+      setError(checkin ? "请扫描本场活动的签到码。" : `已读到二维码，请使用${onNodeRead ? '个人或节点' : ''}接收${assetName}码。`)
     }
   }
   useEffect(() => {
@@ -87,8 +87,8 @@ export function GrainScannerPage({ onRead, onNodeRead, parseCode, assetName = '�
     } finally { if (active.current) setBusy(false) }
   }
   return <div className="page business-panel form-stack">
-      <p>对准{onNodeRead ? '个人或节点' : ''}接收{assetName}码，请核对收款方。</p>
-      <video ref={video} className="grain-scanner-video" muted playsInline aria-label={`接收${assetName}码扫描画面`} />
+      <p>{checkin ? "对准组织者出示的本场活动签到码。" : <>对准{onNodeRead ? '个人或节点' : ''}接收{assetName}码，请核对收款方。</>}</p>
+      <video ref={video} className="grain-scanner-video" muted playsInline aria-label={checkin ? "活动签到扫码画面" : `接收${assetName}码扫描画面`} />
       {cameraError && <p className="muted" role="status">{cameraError}</p>}
       {error && <p className="inline-error" role="alert">{error}</p>}
       <input ref={fileInput} type="file" accept="image/*" hidden aria-label="二维码图片" onChange={(event) => { void readImage(event.target.files?.[0]); event.target.value = '' }} />

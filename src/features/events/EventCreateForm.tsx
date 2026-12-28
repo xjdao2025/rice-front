@@ -1,3 +1,4 @@
+import { meetingLink } from './participation'
 import { PublishTextArea, PublishTextInput } from '~/components/PublishFields'
 import { useEffect, useRef, useState } from 'react'
 import { ContactField } from '~/components/ContactField'
@@ -14,7 +15,7 @@ import type { RiceSession } from '~/lib/models'
 import { getEvents, saveEvent, type RiceEvent } from './api'
 import { errorMessage, newRequestId } from '~/lib/util'
 
-const emptyFields = { node_id: '', title: '', description: '', organizer_contact: '', location: '', application_deadline: '', starts_at: '', ends_at: '', fee_amount: '0', capacity: '' }
+const emptyFields = { auto_approve: true, meeting_url: '', node_id: '', title: '', description: '', organizer_contact: '', location: '', application_deadline: '', starts_at: '', ends_at: '', fee_amount: '0', capacity: '' }
 type EventTimes = Pick<typeof emptyFields, 'application_deadline' | 'starts_at' | 'ends_at'>
 const MINUTES_PER_HOUR = 60
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
@@ -52,7 +53,7 @@ const durationMinutes = (fields: EventTimes) => Math.round((beijingTime(fields.e
 const durationValue = (fields: EventTimes) => durations.some(([minutes]) => minutes === durationMinutes(fields)) ? String(durationMinutes(fields)) : 'custom'
 function draftFields(draft: RiceEvent, editing = false) {
   const dateValue = editing ? beijingDateTimeValue : roundedTimeValue
-  const restored = { node_id: draft.node.id, title: draft.title, description: draft.description, organizer_contact: draft.organizer_contact ?? '', location: draft.location, application_deadline: dateValue(draft.application_deadline), starts_at: dateValue(draft.starts_at), ends_at: dateValue(draft.ends_at), fee_amount: String(draft.fee_amount), capacity: String(draft.capacity) }
+  const restored = { auto_approve: draft.auto_approve ?? false, meeting_url: draft.meeting_url ?? '', node_id: draft.node.id, title: draft.title, description: draft.description, organizer_contact: draft.organizer_contact ?? '', location: draft.location, application_deadline: dateValue(draft.application_deadline), starts_at: dateValue(draft.starts_at), ends_at: dateValue(draft.ends_at), fee_amount: String(draft.fee_amount), capacity: String(draft.capacity) }
   if (!editing && restored.ends_at <= restored.starts_at) restored.ends_at = addMinutes(restored.starts_at, SLOT_MINUTES)
   return restored
 }
@@ -102,9 +103,13 @@ export function EventCreateForm({ session, nodes, initialDraft, initialError = '
   if (loading) return <LoadingState label="正在恢复草稿…" />
   const allowPastDates = editing && initialDraft?.status !== 'cancelled'
   const originalTimes = editing && initialDraft ? draftFields(initialDraft, true) : undefined
+  const meeting = meetingLink(fields.meeting_url)
+  const location = fields.location.trim() || (meeting ? '线上活动' : '')
+  const meetingError = fields.meeting_url.trim() && !meeting ? '请填写 HTTPS 参会链接，或粘贴腾讯会议邀请。' : null
   async function submit(status: 'draft' | 'open'): Promise<boolean> {
     if (busy) return false
-    if (!fields.node_id || !fields.title.trim() || !fields.description.trim() || !fields.location.trim() || Number(fields.capacity) < 1) { setError('请先填写活动标题、介绍、地点和名额。'); return false }
+    if (meetingError) { setError(meetingError); return false }
+    if (!fields.node_id || !fields.title.trim() || !fields.description.trim() || !location || Number(fields.capacity) < 1) { setError('请先填写活动标题、介绍、地点和名额。'); return false }
     if ((status === 'open' && !fields.organizer_contact.trim()) || fields.organizer_contact.trim().length > 256) { setError('请填写组织方联系方式，最多 256 字。'); return false }
     const numberError = integerInputError(fields.fee_amount, '每人所需稻米') || integerInputError(fields.capacity, '参与名额', 1, 100_000)
     if (numberError) { setError(numberError); return false }
@@ -115,7 +120,7 @@ export function EventCreateForm({ session, nodes, initialDraft, initialError = '
     try {
       const attachment_ids = await imageSelection.upload(session.token)
       const dateField = (key: keyof EventTimes) => editing && initialDraft && fields[key] === originalTimes?.[key] ? initialDraft[key] : beijingTimeIso(fields[key])
-      const event = await saveEvent({ data: { token: session.token, id: draftId, editing, status, fields: { ...fields, attachment_ids, fee_amount: Number(fields.fee_amount), capacity: Number(fields.capacity), application_deadline: dateField('application_deadline'), starts_at: dateField('starts_at'), ends_at: dateField('ends_at'), client_request_id: requestId.current } } })
+      const event = await saveEvent({ data: { token: session.token, id: draftId, editing, status, fields: { ...fields, location, meeting_url: meeting, attachment_ids, fee_amount: Number(fields.fee_amount), capacity: Number(fields.capacity), application_deadline: dateField('application_deadline'), starts_at: dateField('starts_at'), ends_at: dateField('ends_at'), client_request_id: requestId.current } } })
       if (!mounted.current) return false
       setDraftId(event.id)
       markSaved()
@@ -128,14 +133,15 @@ export function EventCreateForm({ session, nodes, initialDraft, initialError = '
   const amountError = fields.fee_amount === '' ? null : integerInputError(fields.fee_amount, '每人所需稻米')
   const feeReadOnly = editing && ['open', 'in_progress'].includes(initialDraft?.status ?? '')
   const capacityError = fields.capacity === '' ? null : integerInputError(fields.capacity, '参与名额', 1, 100_000)
-  const disabled = busy || !fields.node_id || !fields.title.trim() || !fields.description.trim() || !fields.location.trim() || !fields.application_deadline || !fields.starts_at || !fields.ends_at || fields.fee_amount === '' || fields.capacity === '' || !!amountError || !!capacityError
+  const disabled = busy || !fields.node_id || !fields.title.trim() || !fields.description.trim() || !location || !fields.application_deadline || !fields.starts_at || !fields.ends_at || fields.fee_amount === '' || fields.capacity === '' || !!amountError || !!capacityError
   const nodeName = nodes.find(node => node.id === fields.node_id)?.name ?? fields.node_id
   const validate = (step: number) => {
     if (step === 0) {
       if (!fields.node_id || !fields.title.trim()) return '请选择所属节点并填写活动标题。'
       if (!fields.organizer_contact.trim() || fields.organizer_contact.trim().length > 256) return '请填写组织方联系方式，最多 256 字。'
     }
-    if (step === 1 && (!fields.description.trim() || !fields.location.trim())) return '请填写活动介绍和地点。'
+    if (step === 1 && meetingError) return meetingError
+    if (step === 1 && (!fields.description.trim() || !location)) return '请填写活动介绍和地点。'
     if (step === 2) return eventTimeError(fields, Date.now(), 'application_deadline', allowPastDates)
     if (step === 3) return eventTimeError(fields, Date.now(), 'starts_at', allowPastDates)
     if (step === 4) return eventTimeError(fields, Date.now(), 'ends_at', allowPastDates)
@@ -157,10 +163,11 @@ export function EventCreateForm({ session, nodes, initialDraft, initialError = '
         label: '内容', title: '把这件事说清楚。',
         content: <>
           <PublishTextArea isDisabled={busy} label="活动介绍" value={fields.description} onChange={(v) => set('description', v)} maxLength={4000} width="100%" isRequired />
-          <PublishTextInput isDisabled={busy} label="活动地点" value={fields.location} onChange={(v) => set('location', v)} width="100%" isRequired />
+          <PublishTextInput isDisabled={busy} label="活动地点" description="填写参会链接后地点可留空，请勿在公开地点填写会议链接。" value={fields.location} onChange={(v) => set('location', v)} width="100%" isRequired={!meeting} />
+          <PublishTextInput isDisabled={busy} label="线上参会链接（选填）" value={fields.meeting_url} onChange={v => set('meeting_url', meetingLink(v) || v)} description="支持粘贴腾讯会议邀请或 HTTPS 链接。仅组织者和报名通过者可见。" status={meetingError ? { type: 'error', message: meetingError } : undefined} width="100%" />
           <ImagePicker images={imageSelection.images} onSelect={imageSelection.select} onRemove={imageSelection.remove} disabled={busy} />
         </>,
-        review: <><dl className="publish-review-fields"><div><dt>活动介绍</dt><dd className="publish-review-text">{fields.description}</dd></div><div><dt>活动地点</dt><dd>{fields.location}</dd></div><div><dt>图片</dt><dd>{imageSelection.images.length ? `${imageSelection.images.length} 张图片` : '未添加'}</dd></div></dl><ImageGroup images={imageSelection.images} /></>,
+        review: <><dl className="publish-review-fields"><div><dt>活动介绍</dt><dd className="publish-review-text">{fields.description}</dd></div><div><dt>活动地点</dt><dd>{location}</dd></div><div><dt>线上参会</dt><dd>{meeting || "无"}</dd></div><div><dt>图片</dt><dd>{imageSelection.images.length ? `${imageSelection.images.length} 张图片` : '未添加'}</dd></div></dl><ImageGroup images={imageSelection.images} /></>,
       },
       {
         label: '报名截止', title: '什么时候截止报名？',
@@ -189,10 +196,12 @@ export function EventCreateForm({ session, nodes, initialDraft, initialError = '
       {
         label: '参与与稻米', title: '一起怎么参与？',
         content: <>
+          <label className="native-field">报名方式<select disabled={busy || feeReadOnly} value={fields.auto_approve ? 'auto' : 'manual'} onChange={e => setFields({ ...fields, auto_approve: e.target.value === 'auto' })}><option value="auto">免审核，报名即通过</option><option value="manual">人工审核，通过后占用名额</option></select></label>
+          <p className="muted">发布后不能更改报名方式。已通过者可在活动期间扫码签到。</p>
           <PublishTextInput isDisabled={busy} label="参与名额" value={fields.capacity} onChange={(v) => set('capacity', v)} status={capacityError ? { type: 'error', message: capacityError } : undefined} width="100%" isRequired />
           <PublishTextInput isDisabled={busy} isReadOnly={feeReadOnly} label="每人所需稻米" description="填 0 表示免费" value={fields.fee_amount} onChange={(v) => set('fee_amount', v)} status={amountError ? { type: 'error', message: amountError } : undefined} width="100%" isRequired />
         </>,
-        review: <><dl className="publish-review-fields"><div><dt>参与名额</dt><dd>{fields.capacity}</dd></div><div><dt>每人所需稻米</dt><dd>{Number(fields.fee_amount) === 0 ? '免费' : `每人 ${fields.fee_amount} 稻米`}</dd></div></dl><p className="muted">组织者确认结束后，稻米会转入所选节点。</p></>,
+        review: <><dl className="publish-review-fields"><div><dt>报名方式</dt><dd>{fields.auto_approve ? '免审核' : '人工审核'}</dd></div><div><dt>参与名额</dt><dd>{fields.capacity}</dd></div><div><dt>每人所需稻米</dt><dd>{Number(fields.fee_amount) === 0 ? '免费' : `每人 ${fields.fee_amount} 稻米`}</dd></div></dl><p className="muted">组织者确认结束后，稻米会转入所选节点。</p></>,
       },
     ]} />
   </section>
