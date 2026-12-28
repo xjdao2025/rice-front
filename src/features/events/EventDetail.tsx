@@ -1,3 +1,4 @@
+import { EventParticipation } from './EventParticipation'
 import { ImageGroup } from '~/components/ContentImages'
 import { HistoryChanges } from '~/components/HistoryChanges'
 import { ContactField } from '~/components/ContactField'
@@ -17,7 +18,7 @@ import { LoginLink } from '../session/LoginLink'
 import { applicationStatusLabel, eventAcceptsApplications, eventAction, eventDisplayStatus, eventSettlementAmount, eventStatusLabel, getEvent, type EventActionInput, type RiceEvent } from './api'
 import { errorMessage } from '~/lib/util'
 
-const historyLabels: Record<string, string> = { applied: '提交申请', completed: '活动结束', application_completed: '完成参与记录', application_cancelled: '报名已取消', application_withdrawn: '撤销申请', created: '创建活动', published: '发布活动', edited: '编辑活动', application_created: '提交申请', application_approved: '通过申请', application_rejected: '拒绝申请', application_removed: '移除报名', started: '活动开始', finished: '活动结束', cancelled: '活动取消', application_not_selected: '申请未入选' }
+const historyLabels: Record<string, string> = { checked_in: '扫码签到', applied: '提交申请', completed: '活动结束', application_completed: '完成参与记录', application_cancelled: '报名已取消', application_withdrawn: '撤销申请', created: '创建活动', published: '发布活动', edited: '编辑活动', application_created: '提交申请', application_approved: '通过申请', application_rejected: '拒绝申请', application_removed: '移除报名', started: '活动开始', finished: '活动结束', cancelled: '活动取消', application_not_selected: '申请未入选' }
 type EventDetailInitial = { event: RiceEvent | null; error: string; viewerToken: string | null }
 
 export function EventDetail({ eventId, initial }: { eventId: string; initial?: EventDetailInitial }) {
@@ -68,6 +69,7 @@ function EventDetails({ eventId, initial }: { eventId: string; initial?: EventDe
     <div className={`business-money${event.fee_amount ? '' : ' event-fee-free'}`}><strong className="rice-amount">{event.fee_amount ? <><Sprout size={25} />每人 {event.fee_amount} 稻米</> : '免费'}</strong></div>
     <section className="business-section"><h2>活动时间</h2><p className="business-description">活动开始：<time dateTime={event.starts_at}>{formatTimestamp(event.starts_at)}</time><br />活动结束：<time dateTime={event.ends_at}>{formatTimestamp(event.ends_at)}</time></p></section>
     <p>{event.location}</p>
+    <EventParticipation event={event} token={session?.token} now={now} onChange={setEvent} />
     <section className="business-section"><h2>报名截止</h2><p className="business-description"><time dateTime={event.application_deadline}>{formatTimestamp(event.application_deadline)}</time></p></section>
     {event.organizer_contact && <p>组织方联系方式：{event.organizer_contact}</p>}
     <div className="business-counts"><div><strong>{event.application_count}</strong><span>报名人数</span></div><div><strong>{event.approved_count} / {event.capacity}</strong><span>已通过 / 名额</span></div></div>
@@ -75,7 +77,7 @@ function EventDetails({ eventId, initial }: { eventId: string; initial?: EventDe
     {event.my_application?.contact && <p className="task-neutral-note">我的联系方式：{event.my_application.contact}</p>}
     {!session && acceptsApplications && <div className="business-section"><LoginLink className="primary-link" returnTo={`/events/${encodeURIComponent(eventId)}`}>登录后报名参加</LoginLink></div>}
     {session && (confirm === 'apply' ? <section className="business-section"><h2>报名参加</h2>
-      <p>{event.fee_amount ? `报名需 ${event.fee_amount} 稻米，未通过会全部退回。` : '本次活动免费。'}</p>
+      <p>{event.fee_amount ? `报名需 ${event.fee_amount} 稻米，${event.auto_approve ? "确认后直接通过并冻结稻米，如需退出请联系组织者。" : "未通过会全部退回。"}` : '本次活动免费。'}</p>
       <div className="form-stack"><TextArea label="参与说明" value={reason} onChange={setReason} maxLength={512} width="100%" /><ContactField value={contact} onChange={setContact} disabled={busy} />
         <div className="form-actions"><Button label="返回" variant="secondary" isDisabled={busy} onClick={() => setConfirm(null)} /><Button label="确认报名" variant="primary" isDisabled={busy || !canApply || !contact.trim() || contact.trim().length > 256} clickAction={() => run('apply')} /></div>
       </div>
@@ -89,14 +91,14 @@ function EventDetails({ eventId, initial }: { eventId: string; initial?: EventDe
     {(event.can_manage ?? event.creator.id === session?.user.id) && <section className="business-section"><h2>报名申请</h2>{event.applications.length ? event.applications.map((a) => {
       const actions = (['approve', 'reject', 'remove'] as const).filter(action => a.allowed_actions.includes(action) && (action === 'remove' || Date.parse(event.starts_at) > now))
       return <article className="candidate form-stack" key={a.id}>
-      <div><Link to="/profile/$actor" params={{ actor: a.user.did }} className="user-identity-link"><UserIdentity user={a.user} badge={<span className="task-status">{applicationStatusLabel[a.status]}</span>} /></Link><p>{a.reason}</p>{a.contact && <p>联系方式：{a.contact}</p>}</div>
+      <div><Link to="/profile/$actor" params={{ actor: a.user.did }} className="user-identity-link"><UserIdentity user={a.user} badge={<span className="task-status">{applicationStatusLabel[a.status]}</span>} /></Link><p>{a.reason}</p>{a.checked_in_at && <p>已签到 · {formatTimestamp(a.checked_in_at)}</p>}{a.contact && <p>联系方式：{a.contact}</p>}</div>
       {actions.length > 0 && <div className="form-actions">{actions.map(action => <Button key={action} label={action === 'approve' ? '通过' : action === 'reject' ? '拒绝' : event.fee_amount ? '移除并退回稻米' : '移除报名'} variant={action === 'approve' ? 'primary' : 'secondary'} isDisabled={busy} onClick={() => { if (action === 'approve') void run(action, a.id); else setApplicationAction({ id: a.id, action }) }} />)}</div>}
       {applicationAction?.id === a.id && <ConfirmDialog title={applicationAction.action === 'reject' ? '确认拒绝申请' : '确认移除报名'} busy={busy} error={error} onClose={() => setApplicationAction(null)} back="返回"
         confirm={applicationAction.action === 'reject' ? '确认拒绝' : event.fee_amount ? '移除并退回稻米' : '确认移除'} variant="destructive" onConfirm={() => run(applicationAction.action, a.id)}>
         确认{applicationAction.action === 'reject' ? '拒绝' : '移除'} {a.user.nickname || a.user.handle} 的{applicationAction.action === 'reject' ? '申请' : '报名'}？{event.fee_amount ? `报名所需的 ${event.fee_amount} 稻米会全部退回。` : applicationAction.action === 'remove' ? '移除后将释放参与名额。' : ''}
       </ConfirmDialog>}
     </article>}) : <p>还没有申请。</p>}</section>}
-    {!!event.past_applications?.length && <details className="business-section"><summary>往期报名</summary><ul className="business-history">{event.past_applications.map(a => <li key={a.id}><strong>第 {a.round} 期 · {a.user.nickname || a.user.handle}</strong><p>{applicationStatusLabel[a.status]} · {a.fee_amount ? `${a.fee_amount} 稻米 · ${a.payment_status === 'settled' ? (a.settlement_node_id ? '稻米已转入节点' : '稻米已结算') : a.payment_status === 'refunded' ? '稻米已退回' : a.payment_status === 'reserved' ? '稻米已冻结' : '未扣稻米'}` : '免费'}</p><time>{formatTimestamp(a.inserted_at)}</time>{a.reason && <p>{a.reason}</p>}{a.contact && <p>联系方式：{a.contact}</p>}</li>)}</ul></details>}
+    {!!event.past_applications?.length && <details className="business-section"><summary>往期报名</summary><ul className="business-history">{event.past_applications.map(a => <li key={a.id}><strong>第 {a.round} 期 · {a.user.nickname || a.user.handle}</strong><p>{applicationStatusLabel[a.status]} · {a.fee_amount ? `${a.fee_amount} 稻米 · ${a.payment_status === 'settled' ? (a.settlement_node_id ? '稻米已转入节点' : '稻米已结算') : a.payment_status === 'refunded' ? '稻米已退回' : a.payment_status === 'reserved' ? '稻米已冻结' : '未扣稻米'}` : '免费'}</p><time>{formatTimestamp(a.inserted_at)}</time>{a.reason && <p>{a.reason}</p>}{a.checked_in_at && <p>已签到 · {formatTimestamp(a.checked_in_at)}</p>}{a.contact && <p>联系方式：{a.contact}</p>}</li>)}</ul></details>}
     {!!event.history.length && <details className="business-section"><summary>查看进展</summary><ol className="business-history">{event.history.map((h) => <li key={h.id}><time>{formatTimestamp(h.inserted_at)}</time><p>{h.actor?.nickname || h.actor?.handle || '系统'} · {historyLabels[h.action] || (h.to_status in eventStatusLabel ? eventStatusLabel[h.to_status as keyof typeof eventStatusLabel] : '更新了活动进展')}</p>{h.action === 'edited' && <HistoryChanges before={h.before} after={h.after} fields={[
       ['node_id', '所属节点'], ['title', '活动标题'], ['organizer_contact', '组织方联系方式'],
       ['description', '活动介绍'], ['location', '活动地点'], ['application_deadline', '报名截止'],
